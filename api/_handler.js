@@ -1117,6 +1117,10 @@ module.exports = async function handler(req, res) {
     pathname = u.pathname; search = u.searchParams;
   } catch (e) { return send(res, 400, "bad url", { "Content-Type": "text/plain" }); }
 
+  // On Vercel every /api/* request is rewritten to /api?__p=<rest> (see vercel.json)
+  const rewritten = search.get("__p");
+  if (rewritten != null) { search.delete("__p"); if (!pathname.startsWith("/api/") || pathname === "/api/index") pathname = "/api/" + rewritten; }
+
   if (!pathname.startsWith("/api/")) return serveStatic(req, res, req.url);
 
   try {
