@@ -1,0 +1,3065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FlashKey: English Vocabulary Flashcards</title>
+<meta name="description" content="Learn English vocabulary with dictionary-backed flashcards and spaced review." />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0c0a14" />
+<link rel="icon" type="image/png" href="favicon-32.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FlashKey" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0c0a14;
+    --surface: rgba(255, 255, 255, 0.045);
+    --surface-solid: #17141f;
+    --surface-2: rgba(255, 255, 255, 0.08);
+    --text: #f3f0fb;
+    --text-dim: #a49fbe;
+    --border: rgba(255, 255, 255, 0.1);
+    --accent: #c07cff;
+    --accent-soft: rgba(192, 124, 255, 0.16);
+    --danger: #ff7597;
+    --ok: #57e0a8;
+    --grad: linear-gradient(120deg, #a855f7 0%, #ec4899 48%, #fb923c 100%);
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    --radius: 20px;
+    --font-display: "Fredoka", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --glow-a: rgba(168, 85, 247, 0.38);
+    --glow-b: rgba(236, 72, 153, 0.32);
+    --glow-c: rgba(251, 146, 60, 0.18);
+    --code-bg: rgba(0, 0, 0, 0.3);
+  }
+  /* day/light theme */
+  :root[data-theme="light"] {
+    --bg: #f7f4fb;
+    --surface: #ffffff;
+    --surface-solid: #ffffff;
+    --surface-2: #efe9f7;
+    --text: #241b33;
+    --text-dim: #6d6480;
+    --border: rgba(36, 27, 51, 0.12);
+    --accent: #9333ea;
+    --accent-soft: rgba(147, 51, 234, 0.1);
+    --danger: #d81b60;
+    --ok: #0d9668;
+    --shadow: 0 10px 30px rgba(36, 27, 51, 0.1);
+    --glow-a: rgba(168, 85, 247, 0.16);
+    --glow-b: rgba(236, 72, 153, 0.14);
+    --glow-c: rgba(251, 146, 60, 0.12);
+    --code-bg: rgba(36, 27, 51, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20% -10% auto -10%;
+    height: 80vh;
+    background:
+      radial-gradient(42% 55% at 18% 20%, var(--glow-a), transparent 70%),
+      radial-gradient(38% 50% at 82% 10%, var(--glow-b), transparent 70%),
+      radial-gradient(45% 60% at 55% 75%, var(--glow-c), transparent 70%);
+    filter: blur(30px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  header, main, footer { position: relative; z-index: 1; }
+
+  header {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.01em;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header .sub { color: var(--text-dim); font-size: 0.95rem; flex: 1; min-width: 180px; }
+  .theme-toggle {
+    appearance: none; width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color 0.15s; align-self: center;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.85rem; color: var(--text-dim);
+    align-self: center;
+  }
+  .user-chip b { color: var(--text); font-family: var(--font-display); font-weight: 600; }
+  .user-chip button {
+    appearance: none; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text-dim); border-radius: 999px; padding: 5px 12px; font-size: 0.8rem;
+    cursor: pointer; font-family: var(--font-body);
+  }
+  .user-chip button:hover { color: var(--danger); border-color: var(--danger); }
+
+  main { max-width: 960px; margin: 0 auto; padding: 12px 20px 60px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab {
+    appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 999px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: #fff; border-color: transparent; background: var(--grad); }
+  .tab .count {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.18);
+    color: currentColor;
+    border-radius: 999px;
+    padding: 0 8px;
+    font-size: 0.76rem;
+    margin-left: 6px;
+  }
+  .tab:not(.active) .count { background: var(--accent-soft); color: var(--accent); }
+
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="text"], input[type="password"] {
+    flex: 1;
+    min-width: 200px;
+    padding: 15px 18px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input::placeholder { color: var(--text-dim); font-weight: 400; }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+  button.primary {
+    appearance: none;
+    background: var(--grad);
+    color: #fff;
+    border: none;
+    padding: 15px 26px;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(236, 72, 153, 0.3);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  button.primary:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(236, 72, 153, 0.42); }
+  button.primary:active { transform: translateY(0); }
+  button.primary:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
+
+  .hint { color: var(--text-dim); font-size: 0.85rem; margin-top: 12px; }
+
+  .status {
+    margin-top: 18px;
+    padding: 13px 18px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: none;
+    border: 1px solid var(--border);
+  }
+  .status.show { display: block; }
+  .status.err { background: rgba(255, 117, 151, 0.12); color: var(--danger); border-color: rgba(255, 117, 151, 0.3); }
+  .status.info { background: var(--surface); color: var(--text-dim); }
+  .status.ok { background: rgba(87, 224, 168, 0.12); color: var(--ok); border-color: rgba(87, 224, 168, 0.28); }
+  #fileWarn code { display: block; margin-top: 6px; background: var(--code-bg); padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; font-size: 0.82rem; font-weight: 400; }
+
+  /* auth gate */
+  .auth-gate {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: var(--bg);
+  }
+  .auth-gate::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(50% 50% at 20% 20%, var(--glow-a), transparent 70%),
+      radial-gradient(45% 45% at 85% 15%, var(--glow-b), transparent 70%);
+    filter: blur(40px);
+  }
+  .auth-box {
+    position: relative;
+    width: 100%; max-width: 400px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 30px 26px;
+  }
+  .auth-box h2 {
+    font-family: var(--font-display); font-weight: 600; margin: 0 0 4px;
+    font-size: 1.7rem;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .auth-box p { color: var(--text-dim); font-size: 0.88rem; margin: 0 0 20px; }
+  .auth-users { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .auth-user {
+    appearance: none; text-align: left; width: 100%;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 12px 16px; cursor: pointer; font-family: var(--font-body);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .auth-user:hover { border-color: var(--accent); }
+  .auth-user .who { font-family: var(--font-display); font-weight: 600; }
+  .auth-user .lock { font-size: 0.8rem; color: var(--text-dim); }
+  .auth-user .del { color: var(--text-dim); font-size: 0.8rem; padding: 2px 6px; border-radius: 6px; }
+  .auth-user .del:hover { color: var(--danger); }
+  .auth-form { display: flex; flex-direction: column; gap: 10px; }
+  .auth-form input { min-width: 0; width: 100%; }
+  .auth-divider { text-align: center; color: var(--text-dim); font-size: 0.78rem; margin: 16px 0; text-transform: uppercase; letter-spacing: 0.08em; }
+  .auth-err { color: var(--danger); font-size: 0.85rem; font-weight: 700; min-height: 1em; margin-top: 4px; }
+  .auth-note { color: var(--text-dim); font-size: 0.76rem; margin-top: 16px; line-height: 1.5; }
+  .auth-back { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.85rem; font-family: var(--font-body); padding: 0; margin-top: 6px; }
+
+  /* review modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(6, 4, 12, 0.72);
+    backdrop-filter: blur(4px);
+    display: none; align-items: flex-start; justify-content: center;
+    padding: 5vh 16px; z-index: 50;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(192, 124, 255, 0.12);
+    width: 100%; max-width: 560px; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+    animation: modal-in 0.16s ease-out;
+  }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .modal-close {
+    position: absolute; top: 12px; right: 12px;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+    font-size: 1rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; z-index: 2;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-scroll { overflow-y: auto; }
+
+  .mv-head {
+    padding: 20px 56px 16px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .mv-head h2 {
+    margin: 0;
+    font-family: var(--font-display); font-weight: 600; font-size: 1.8rem;
+    letter-spacing: -0.01em; text-transform: lowercase;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .phon { color: var(--text-dim); font-size: 1.05rem; font-style: italic; }
+  .src-tag {
+    font-size: 0.7rem; color: var(--text-dim);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .audio-btn {
+    appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mv-body { padding: 18px 22px 22px; display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 560px) { .mv-body.has-img { grid-template-columns: 1fr 200px; } }
+  .pos-tag {
+    display: inline-block; font-style: italic; color: var(--accent);
+    font-size: 0.85rem; font-weight: 600; margin-right: 6px;
+  }
+  .defs { margin-bottom: 14px; }
+  .def-row { margin-bottom: 6px; }
+  .ex-head {
+    font-family: var(--font-display); font-weight: 600; font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin: 12px 0 6px;
+  }
+  .ex-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .ex-list li { display: flex; align-items: flex-start; gap: 6px; font-style: italic; color: var(--text); }
+  .ex-list li::before { content: "“"; color: var(--text-dim); font-style: normal; flex-shrink: 0; }
+  .ex-list li span { flex: 1; }
+  .ex-say {
+    appearance: none; border: 1px solid var(--border); background: transparent; color: var(--text-dim);
+    border-radius: 6px; font-size: 0.72rem; line-height: 1; padding: 4px 6px; cursor: pointer; flex-shrink: 0;
+  }
+  .ex-say:hover { color: var(--text); border-color: var(--accent); }
+  .ex-none { color: var(--text-dim); font-style: italic; font-size: 0.86rem; }
+  .word-img {
+    width: 100%; height: 170px; object-fit: cover;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
+  }
+  .img-credit { font-size: 0.72rem; color: var(--text-dim); margin-top: 4px; word-break: break-word; }
+
+  .mv-actions {
+    padding: 14px 22px 20px; display: flex; gap: 10px;
+    border-top: 1px solid var(--border); flex-wrap: wrap;
+  }
+  button.ghost {
+    appearance: none; background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); padding: 12px 20px;
+    font-family: var(--font-display); font-weight: 500; border-radius: 14px; cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  button.ghost:hover { border-color: var(--accent); }
+  button.ghost.danger { color: var(--danger); }
+  button.ghost.danger:hover { border-color: var(--danger); }
+
+  /* saved cards grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 18px; }
+  .flip { position: relative; perspective: 1400px; height: 300px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+  .flip.flipped .flip-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: var(--surface-solid); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 18px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .face.front {
+    align-items: center; justify-content: center; text-align: center; gap: 8px;
+    background: radial-gradient(80% 60% at 50% 0%, rgba(192, 124, 255, 0.16), transparent 70%), var(--surface-solid);
+  }
+  .face.front h3 {
+    margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem;
+    letter-spacing: -0.01em; text-transform: lowercase;
+  }
+  .face.front .phon { font-size: 0.95rem; font-style: italic; }
+  .face.back { transform: rotateY(180deg); align-items: stretch; text-align: left; }
+  .face.back .back-word {
+    font-family: var(--font-display); font-weight: 600; margin-bottom: 8px;
+    text-transform: lowercase; display: flex; align-items: center; gap: 8px;
+  }
+  .thumb-wrap { position: relative; flex-shrink: 0; margin-bottom: 8px; }
+  .face.back .thumb {
+    width: 100%; height: 78px; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border);
+  }
+  .thumb-del {
+    position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+    border: none; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.7rem; line-height: 1; cursor: pointer; z-index: 5;
+  }
+  .thumb-del:hover { background: var(--danger); }
+  .face.back .scroll { flex: 1; overflow-y: auto; font-size: 0.85rem; padding-right: 4px; padding-bottom: 22px; }
+  .flip.flipped .flip-tag { display: none; }
+  .face.back .ex-head { font-size: 0.72rem; margin: 8px 0 5px; }
+  .face.back .ex-list { gap: 5px; }
+  .card-audio { width: 30px; height: 30px; font-size: 0.9rem; flex-shrink: 0; }
+  .card-del {
+    position: absolute; top: 8px; right: 8px; z-index: 20; width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-dim);
+    cursor: pointer; font-size: 0.85rem; line-height: 1;
+  }
+  .card-del:hover { color: var(--danger); border-color: var(--danger); }
+  .flip-tag {
+    position: absolute; bottom: 8px; right: 10px; font-size: 0.68rem; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface-solid);
+    padding: 2px 6px; border-radius: 6px; pointer-events: none;
+  }
+  .card-view {
+    position: absolute; bottom: 8px; right: 10px; z-index: 20;
+    appearance: none; border: 1px solid var(--border); background: var(--surface-solid);
+    color: var(--text-dim); font-family: var(--font-body); cursor: pointer;
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .card-view:hover { color: var(--accent); border-color: var(--accent); }
+  .grid.selecting .card-view { display: none; }
+  /* card view (zoom) modal */
+  #cardViewOverlay { align-items: center; padding: 24px 16px; }
+  .cardview-modal {
+    background: none; border: none; box-shadow: none; max-width: 400px;
+    width: min(400px, 88vw); max-height: none; overflow: visible;
+  }
+  .cardview-modal .modal-close { top: -8px; right: -8px; background: var(--surface-solid); }
+  #cardViewInner .flip { height: 440px; cursor: pointer; }
+  #cardViewInner .face { padding: 22px; }
+  #cardViewInner .face.front h3 { font-size: 2rem; }
+  #cardViewInner .face.back .back-word { font-size: 1.15rem; }
+  #cardViewInner .face.back .scroll { font-size: 0.92rem; }
+  #cardViewInner .face.back .thumb { height: 110px; }
+  #cardViewInner .flip-tag { pointer-events: none; }
+  /* select mode */
+  .card-check {
+    position: absolute; top: 8px; left: 8px; z-index: 21; width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45); background: rgba(10, 8, 16, 0.55);
+    display: none; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem; font-weight: 700;
+  }
+  .grid.selecting .card-check { display: flex; }
+  .grid.selecting .card-del { display: none; }
+  .flip.selected .card-check { background: var(--grad); border-color: transparent; }
+  .flip.selected .card-check::after { content: "✓"; }
+  .flip.selected .face { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .select-count { color: var(--text-dim); font-size: 0.85rem; }
+
+  /* confirm modal */
+  .confirm-modal { max-width: 380px; }
+  .confirm-modal .mv-head { padding: 20px 56px 14px 22px; border-bottom: none; }
+  .confirm-modal .mv-head h2 { font-size: 1.25rem; }
+  .confirm-body { padding: 0 22px 20px; color: var(--text-dim); font-size: 0.9rem; line-height: 1.5; }
+
+  /* history list */
+  .hist { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .hist-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+  }
+  .hist-row:hover { border-color: var(--accent); }
+  .hist-main { flex: 1; min-width: 0; }
+  .hist-word { font-family: var(--font-display); font-weight: 600; text-transform: lowercase; }
+  .hist-snippet { color: var(--text-dim); font-size: 0.85rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .hist-badge {
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 2px 8px; border-radius: 999px; background: rgba(87, 224, 168, 0.14); color: var(--ok);
+  }
+  .hist-date { font-size: 0.78rem; color: var(--text-dim); }
+  .hist-del {
+    appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.8rem; line-height: 1;
+  }
+  .hist-del:hover { color: var(--danger); }
+
+  .empty { text-align: center; color: var(--text-dim); padding: 60px 20px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0 14px; }
+  .toolbar input[type="text"] { min-width: 160px; }
+  .spacer { flex: 1; }
+  .section-lead { color: var(--text-dim); font-size: 0.92rem; max-width: 62ch; margin: 4px 0 18px; }
+
+  /* quiz */
+  .quiz-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .qstat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 12px; font-size: 0.82rem; color: var(--text-dim);
+  }
+  .qstat b { color: var(--text); font-family: var(--font-display); }
+  .quiz-progress { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700; }
+  .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .quiz-qtype { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+  .quiz-question { font-size: 1.15rem; margin-bottom: 18px; line-height: 1.5; }
+  .quiz-question .qword { font-family: var(--font-display); font-weight: 600; text-transform: lowercase; }
+  .quiz-question .blank { color: var(--accent); font-weight: 700; letter-spacing: 1px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-opt {
+    appearance: none; text-align: left; width: 100%;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 13px 16px; font-size: 0.95rem; font-family: var(--font-body);
+    cursor: pointer; transition: border-color 0.12s;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); }
+  .quiz-opt:disabled { cursor: default; opacity: 0.95; }
+  .quiz-opt.correct { border-color: var(--ok); background: rgba(87, 224, 168, 0.14); color: var(--ok); }
+  .quiz-opt.wrong { border-color: var(--danger); background: rgba(255, 117, 151, 0.12); color: var(--danger); }
+  .quiz-feedback { margin-top: 14px; font-size: 0.9rem; font-weight: 700; min-height: 1.2em; }
+  .quiz-feedback.ok { color: var(--ok); }
+  .quiz-feedback.no { color: var(--danger); }
+  .quiz-feedback .fb-note { display: block; color: var(--text-dim); font-weight: 400; margin-top: 4px; font-style: italic; }
+  .quiz-score { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; margin-bottom: 14px; }
+  .quiz-review-row { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.9rem; }
+  .quiz-review-row .rw { font-family: var(--font-display); font-weight: 600; text-transform: lowercase; min-width: 120px; }
+  .quiz-review-row .rs { color: var(--text-dim); }
+  #quizNext, #quizAgain, #quizStartBtn { margin-top: 18px; }
+
+  /* spaced review */
+  .srs-prompt {
+    font-family: var(--font-display); font-weight: 600; font-size: 2rem;
+    text-transform: lowercase; text-align: center; padding: 22px 0 18px; line-height: 1.2;
+  }
+  .srs-prompt .srs-phon { display: block; font-size: 0.9rem; font-weight: 400; color: var(--text-dim); text-transform: none; margin-top: 6px; }
+  .srs-prompt .audio-btn { vertical-align: middle; margin-left: 8px; }
+  .srs-answer { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 4px; }
+  .srs-grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .srs-grade {
+    appearance: none; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-family: var(--font-display); font-weight: 600;
+    font-size: 0.95rem; cursor: pointer; display: flex; flex-direction: column; gap: 3px; align-items: center;
+    transition: border-color 0.12s, color 0.12s;
+  }
+  .srs-grade small { font-weight: 400; font-size: 0.7rem; color: var(--text-dim); }
+  .srs-grade.again:hover { border-color: var(--danger); color: var(--danger); }
+  .srs-grade.hard:hover { border-color: var(--text-dim); }
+  .srs-grade.good:hover, .srs-grade.easy:hover { border-color: var(--accent); color: var(--accent); }
+  .srs-setting { margin-top: 20px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-dim); }
+  .srs-setting input {
+    width: 72px; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 8px 10px; font-family: var(--font-body);
+  }
+  #srsRevealBtn, #srsAgainBtn, #srsStartBtn { margin-top: 16px; }
+  @media (max-width: 560px) { .srs-grades { grid-template-columns: repeat(2, 1fr); } }
+
+  /* tags + tools row */
+  .tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -4px 0 14px; }
+  .tag-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-pill {
+    appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+    border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; cursor: pointer; font-family: var(--font-body);
+  }
+  .tag-pill:hover { border-color: var(--accent); }
+  .tag-pill.on { background: var(--grad); color: #fff; border-color: transparent; }
+  .tag-editor { margin-top: 14px; }
+  .tag-editor-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 700; margin-bottom: 6px; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tag-chip {
+    display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px 4px 3px 12px; font-size: 0.8rem;
+  }
+  .tag-x { appearance: none; border: none; background: none; color: var(--text-dim); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 5px; }
+  .tag-x:hover { color: var(--danger); }
+  .tag-add {
+    width: 120px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-family: var(--font-body);
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .card-tags .t { font-size: 0.68rem; color: var(--text-dim); background: var(--surface-2); border-radius: 999px; padding: 2px 8px; }
+
+  /* synonyms */
+  .syn-word { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; text-transform: lowercase; margin: 18px 0 4px; }
+  .syn-group { margin: 16px 0; }
+  .syn-group h4 {
+    margin: 0 0 8px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-dim); font-family: var(--font-display); font-weight: 600;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 0.9rem; cursor: pointer; font-family: var(--font-body);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.ant:hover { border-color: var(--danger); color: var(--danger); }
+  .syn-none { color: var(--text-dim); font-style: italic; font-size: 0.9rem; }
+  .syn-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+  .syn-cards:empty { display: none; }
+  .syn-cards-label { color: var(--text-dim); font-size: 0.82rem; }
+  .syn-card-pick {
+    appearance: none; -webkit-appearance: none;
+    border: 1px solid var(--border); background-color: var(--surface-2); color: var(--text);
+    border-radius: 999px; padding: 6px 32px 6px 14px; font-size: 0.85rem; cursor: pointer;
+    font-family: var(--font-body); max-width: 220px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath fill='none' stroke='%23a49fbe' stroke-width='1.6' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  .syn-card-pick:hover { border-color: var(--accent); }
+  .syn-card-pick option { background: var(--surface-solid, #17141f); color: var(--text); }
+
+  /* profile */
+  .prof-head { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  .prof-avatar {
+    width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 600; font-size: 1.7rem; color: #fff; background: var(--grad);
+  }
+  .prof-name-row { display: flex; align-items: center; gap: 10px; }
+  .prof-name { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; }
+  .prof-since { color: var(--text-dim); font-size: 0.85rem; }
+  .prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+  .prof-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .prof-stat .n { font-family: var(--font-display); font-weight: 600; font-size: 1.8rem; }
+  .prof-stat .l { color: var(--text-dim); font-size: 0.82rem; }
+  .prof-stat.hl { border-color: var(--accent); background: var(--accent-soft); }
+  .prof-edit { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .prof-edit input { min-width: 180px; }
+
+  footer { text-align: center; color: var(--text-dim); font-size: 0.8rem; padding: 20px; }
+  a { color: var(--accent); }
+
+  /* mobile: scale everything down */
+  @media (max-width: 560px) {
+    header { padding: 22px 14px 4px; gap: 8px; }
+    header h1 { font-size: 1.5rem; }
+    header .sub { font-size: 0.83rem; flex-basis: 100%; }
+    .user-chip { font-size: 0.78rem; gap: 8px; }
+    .user-chip button { padding: 4px 10px; font-size: 0.75rem; }
+    main { padding: 8px 12px 44px; }
+
+    .tabs { gap: 6px; margin-bottom: 16px; }
+    .tab { padding: 6px 11px; font-size: 0.8rem; }
+    .tab .count { padding: 0 6px; font-size: 0.68rem; margin-left: 4px; }
+
+    .search-row { gap: 8px; }
+    input[type="text"], input[type="password"], input[type="email"] {
+      padding: 12px 14px; font-size: 0.92rem; min-width: 130px; border-radius: 13px;
+    }
+    button.primary { padding: 12px 16px; font-size: 0.9rem; border-radius: 13px; }
+    button.ghost { padding: 9px 13px; font-size: 0.83rem; border-radius: 11px; }
+    .hint, .section-lead { font-size: 0.8rem; }
+    .status { margin-top: 14px; padding: 11px 14px; font-size: 0.83rem; border-radius: 12px; }
+
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .flip { height: 220px; }
+    .face { padding: 12px; border-radius: 15px; }
+    .face.front { gap: 6px; }
+    .face.front h3 { font-size: 1.2rem; }
+    .face.front .phon { font-size: 0.78rem; }
+    .face.back .back-word { font-size: 0.92rem; gap: 6px; }
+    .face.back .scroll { font-size: 0.76rem; padding-bottom: 16px; }
+    .pos-tag { font-size: 0.76rem; }
+    .face.back .thumb { height: 58px; }
+    .card-audio { width: 24px; height: 24px; font-size: 0.78rem; }
+    .card-del { width: 24px; height: 24px; font-size: 0.78rem; top: 6px; right: 6px; }
+    .flip-tag { font-size: 0.58rem; bottom: 6px; right: 8px; }
+    .card-view { font-size: 0.58rem; bottom: 6px; right: 8px; padding: 3px 8px; }
+    #cardViewInner .flip { height: min(440px, 70vh); }
+    #cardViewInner .face.front h3 { font-size: 1.7rem; }
+    .ex-say { font-size: 0.66rem; padding: 3px 5px; }
+
+    .modal-overlay { padding: 2vh 8px; }
+    .modal { max-height: 94vh; border-radius: 16px; }
+    .modal-close { width: 28px; height: 28px; top: 10px; right: 10px; }
+    .mv-head { padding: 16px 44px 12px 16px; gap: 8px; }
+    .mv-head h2 { font-size: 1.4rem; }
+    .phon { font-size: 0.9rem; }
+    .audio-btn { width: 32px; height: 32px; font-size: 0.9rem; }
+    .mv-body { padding: 14px 16px 18px; gap: 12px; }
+    .mv-body.has-img { grid-template-columns: 1fr; }
+    .word-img { height: 150px; }
+    .mv-actions { padding: 12px 16px 16px; gap: 8px; }
+    .def-row, .ex-list li { font-size: 0.88rem; }
+
+    .quiz-card { padding: 16px; border-radius: 15px; }
+    .quiz-question { font-size: 1rem; margin-bottom: 14px; }
+    .quiz-options { gap: 8px; }
+    .quiz-opt { padding: 11px 13px; font-size: 0.88rem; }
+    .quiz-score { font-size: 1.25rem; }
+    .qstat { padding: 6px 10px; font-size: 0.75rem; }
+    #quizNext, #quizAgain, #quizStartBtn { margin-top: 14px; }
+
+    .syn-word { font-size: 1.3rem; }
+    .chip { padding: 5px 11px; font-size: 0.82rem; }
+
+    .prof-head { gap: 12px; margin-bottom: 16px; }
+    .prof-avatar { width: 50px; height: 50px; font-size: 1.35rem; }
+    .prof-name { font-size: 1.2rem; }
+    .prof-since { font-size: 0.78rem; }
+    .prof-grid { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 9px; margin: 16px 0; }
+    .prof-stat { padding: 12px; border-radius: 12px; }
+    .prof-stat .n { font-size: 1.4rem; }
+    .prof-stat .l { font-size: 0.76rem; }
+    .prof-edit input { min-width: 140px; }
+
+    .auth-box { padding: 24px 18px; }
+    .auth-box h2 { font-size: 1.45rem; }
+    .auth-box p { font-size: 0.83rem; }
+
+    footer { font-size: 0.72rem; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<script>
+  try {
+    var savedTheme = localStorage.getItem("flashkey.theme");
+    if (savedTheme === "light") document.documentElement.setAttribute("data-theme", "light");
+  } catch (e) {}
+</script>
+
+<div class="auth-gate" id="authGate" style="display:none">
+  <div class="auth-box">
+    <h2>🔑 FlashKey</h2>
+    <p>Local accounts - each person on this browser keeps their own words, quiz progress and history.</p>
+
+    <div id="authList">
+      <div class="auth-users" id="authUsers"></div>
+      <div class="auth-divider">or</div>
+      <button class="primary" id="authShowCreate" style="width:100%">Create an account</button>
+    </div>
+
+    <div id="authCreate" style="display:none">
+      <div class="auth-form">
+        <input type="text" id="authNewName" placeholder="Your name" autocomplete="off" maxlength="24" />
+        <input type="password" id="authNewPin" placeholder="PIN (optional)" autocomplete="new-password" maxlength="32" />
+        <button class="primary" id="authCreateBtn">Create &amp; sign in</button>
+      </div>
+      <div class="auth-err" id="authCreateErr"></div>
+      <button class="auth-back" id="authCreateBack">← back</button>
+    </div>
+
+    <div id="authPin" style="display:none">
+      <div class="auth-form">
+        <div style="color:var(--text-dim);font-size:0.88rem">Enter PIN for <b id="authPinName" style="color:var(--text)"></b></div>
+        <input type="password" id="authPinInput" placeholder="PIN" autocomplete="current-password" maxlength="32" />
+        <button class="primary" id="authPinBtn">Sign in</button>
+      </div>
+      <div class="auth-err" id="authPinErr"></div>
+      <button class="auth-back" id="authPinBack">← back</button>
+    </div>
+
+    <p class="auth-note">
+      This is a <strong>local</strong> login: accounts and data live only in this browser
+      (localStorage). The PIN just keeps other people on this computer out of your list - it
+      isn't encrypted and isn't a real security boundary. Nothing is uploaded anywhere.
+    </p>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+<header>
+  <h1>🔑 FlashKey</h1>
+  <span class="sub">Look up a word - definition, pronunciation, examples &amp; image - then save, review and quiz yourself.</span>
+  <button class="theme-toggle" id="themeToggle" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+  <span class="user-chip">Signed in as <b id="whoName">-</b> <button id="logoutBtn">Log out</button></span>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" data-view="add">Add Card</button>
+    <button class="tab" data-view="review">My Cards <span class="count" id="cardCount">0</span></button>
+    <button class="tab" data-view="srs">Review <span class="count" id="srsDue">0</span></button>
+    <button class="tab" data-view="quiz">Quiz</button>
+    <button class="tab" data-view="syn">Synonyms</button>
+    <button class="tab" data-view="profile">Profile</button>
+    <button class="tab" data-view="history">History <span class="count" id="histCount">0</span></button>
+  </div>
+
+  <section id="view-add">
+    <div class="search-row">
+      <input type="text" id="wordInput" placeholder="a word or short phrase - e.g. serendipity, olive oil…" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      <button class="primary" id="lookupBtn">Look up</button>
+    </div>
+    <p class="hint">Definitions from the <a href="https://dictionaryapi.dev/" target="_blank" rel="noreferrer">Free Dictionary API</a> → <a href="https://en.wiktionary.org/" target="_blank" rel="noreferrer">Wiktionary</a> fallback; example sentences topped up from <a href="https://tatoeba.org/" target="_blank" rel="noreferrer">Tatoeba</a>; images from <a href="https://openverse.org/" target="_blank" rel="noreferrer">Openverse</a>. No API key needed.</p>
+    <div class="status err" id="fileWarn" style="display:none">
+      You opened this page directly from a file, so your browser blocks the lookups.
+      Run it from a local web server instead - in a terminal:
+      <code>cd &lt;this folder&gt;
+python3 -m http.server 8777</code>
+      then open <strong>http://localhost:8777</strong>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section id="view-review" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="filterInput" placeholder="Filter saved words…" autocomplete="off" />
+      <div class="spacer"></div>
+      <span class="select-count" id="selectCount" style="display:none"></span>
+      <button class="ghost" id="selectAllBtn" style="display:none">Select all</button>
+      <button class="ghost danger" id="deleteSelectedBtn" style="display:none" disabled>Delete selected</button>
+      <button class="ghost" id="selectModeBtn">Select</button>
+      <button class="ghost" id="flipAllBtn">Flip all</button>
+      <button class="ghost danger" id="clearAllBtn">Delete all</button>
+    </div>
+    <div class="tools-row">
+      <div class="tag-filter" id="tagFilter" style="display:none"></div>
+      <div class="spacer"></div>
+      <button class="ghost" id="exportCsvBtn">Export CSV</button>
+      <button class="ghost" id="importCsvBtn">Import list</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="emptyState">No flashcards yet. Add one from the <strong>Add Card</strong> tab.</div>
+  </section>
+
+  <div class="modal-overlay" id="importOverlay" aria-hidden="true">
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <button class="modal-close" id="importClose" title="Close" aria-label="Close">✕</button>
+      <div class="mv-head"><h2 id="importTitle">Import a word list</h2></div>
+      <p class="confirm-body">Paste words separated by commas or new lines. A CSV exported from FlashKey works too - only the first column (the word) is read. Each word is looked up and added as a card.</p>
+      <textarea id="importListText" placeholder="serendipity, ephemeral&#10;quixotic&#10;perfunctory" style="min-height:120px"></textarea>
+      <label class="srs-setting" style="margin-top:10px"><span>Tag the imported cards (optional)</span>
+        <input type="text" id="importListTag" placeholder="e.g. gre" maxlength="24" autocomplete="off" /></label>
+      <div class="mv-actions">
+        <button class="primary" id="importListRun">Look up &amp; add</button>
+        <button class="ghost" id="importListCancel">Cancel</button>
+      </div>
+      <div class="muted" id="importListMsg" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <section id="view-srs" style="display:none">
+    <div id="srsIntro">
+      <p class="section-lead">Spaced review. Each card comes back right before you'd forget it. Grade how well you
+        recalled it and FlashKey schedules the next showing: miss it and it comes back soon, nail it and the gap grows.</p>
+      <div id="srsStats" class="quiz-stats"></div>
+      <button class="primary" id="srsStartBtn">Start review</button>
+      <div class="empty" id="srsEmpty" style="display:none"></div>
+      <div class="srs-setting">
+        <label for="srsNewPerDay">New cards to introduce per day</label>
+        <input type="number" id="srsNewPerDay" min="0" max="100" step="1" />
+      </div>
+    </div>
+    <div id="srsPlay" style="display:none">
+      <div class="quiz-progress"><span id="srsProgress"></span><button class="ghost" id="srsQuit">Quit</button></div>
+      <div class="quiz-card">
+        <div class="quiz-qtype" id="srsPhase">Recall the meaning</div>
+        <div class="srs-prompt" id="srsPrompt"></div>
+        <div class="srs-answer" id="srsAnswer" hidden></div>
+      </div>
+      <button class="primary" id="srsRevealBtn">Show answer</button>
+      <div class="srs-grades" id="srsGrades" hidden>
+        <button class="srs-grade again" data-rate="again">Again<small id="srsIvAgain"></small></button>
+        <button class="srs-grade hard" data-rate="hard">Hard<small id="srsIvHard"></small></button>
+        <button class="srs-grade good" data-rate="good">Good<small id="srsIvGood"></small></button>
+        <button class="srs-grade easy" data-rate="easy">Easy<small id="srsIvEasy"></small></button>
+      </div>
+    </div>
+    <div id="srsDone" style="display:none">
+      <div class="quiz-card"><div class="quiz-score" id="srsScore"></div><div class="muted" id="srsDoneNote"></div></div>
+      <button class="primary" id="srsAgainBtn">Back to review</button>
+    </div>
+  </section>
+
+  <section id="view-quiz" style="display:none">
+    <div id="quizIntro">
+      <p class="section-lead">Practise your saved words. Questions cover the definition, the word
+        in a sentence, and telling correct usage from wrong. Words you keep getting right are
+        rested for a few rounds; the ones you miss most come back more often.</p>
+      <div id="quizStats" class="quiz-stats"></div>
+      <button class="primary" id="quizStartBtn">Start quiz</button>
+      <div class="empty" id="quizLocked" style="display:none">
+        Add at least <strong>4</strong> flashcards (from the Add Card tab) to unlock the quiz.
+      </div>
+    </div>
+    <div id="quizPlay" style="display:none">
+      <div class="quiz-progress"><span id="quizProgress"></span><button class="ghost" id="quizQuit">Quit</button></div>
+      <div class="quiz-card">
+        <div class="quiz-qtype" id="quizQType"></div>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+      </div>
+      <button class="primary" id="quizNext" style="display:none">Next</button>
+    </div>
+    <div id="quizDone" style="display:none">
+      <div class="quiz-card">
+        <div class="quiz-score" id="quizScore"></div>
+        <div id="quizReview"></div>
+      </div>
+      <button class="primary" id="quizAgain">New quiz</button>
+    </div>
+  </section>
+
+  <section id="view-syn" style="display:none">
+    <div class="search-row">
+      <input type="text" id="synInput" placeholder="Check a word - e.g. happy, quick, important…" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      <button class="primary" id="synBtn">Check</button>
+    </div>
+    <div class="syn-cards" id="synCards"></div>
+    <div class="status" id="synStatus"></div>
+    <div id="synResult"></div>
+  </section>
+
+  <section id="view-profile" style="display:none">
+    <div class="prof-head">
+      <div class="prof-avatar" id="profAvatar">?</div>
+      <div>
+        <div class="prof-name-row"><span class="prof-name" id="profName">-</span></div>
+        <div class="prof-since" id="profSince"></div>
+      </div>
+    </div>
+    <div class="prof-grid" id="profGrid"></div>
+    <div class="prof-edit">
+      <input type="text" id="profRename" placeholder="Change display name" maxlength="24" autocomplete="off" />
+      <button class="ghost" id="profRenameBtn">Save name</button>
+    </div>
+
+    <p class="section-lead" style="margin-top:22px">Card definitions</p>
+    <div class="panel" style="max-width:460px">
+      <p class="muted" style="margin:0 0 10px">Re-fetch every saved card's definition, parts of speech and examples from the dictionary. Your images are kept.</p>
+      <button class="ghost" id="refreshCardsBtn">Refresh all definitions</button>
+      <div class="muted" id="refreshCardsMsg" style="margin-top:8px"></div>
+    </div>
+
+    <p class="section-lead" style="margin-top:22px">Danger zone</p>
+    <button class="ghost danger" id="profWipe">Erase all my data</button>
+  </section>
+
+  <section id="view-history" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="histFilter" placeholder="Filter history…" autocomplete="off" />
+      <div class="spacer"></div>
+      <button class="ghost danger" id="clearHistBtn">Clear history</button>
+    </div>
+    <div class="hist" id="histList"></div>
+    <div class="empty" id="histEmpty">No lookups yet. Every word you look up is logged here, saved as a card or not.</div>
+  </section>
+</main>
+
+<footer>FlashKey · local accounts, stored in this browser only</footer>
+</div>
+
+<div class="modal-overlay" id="modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mvWord">
+    <button class="modal-close" id="mvClose" title="Close" aria-label="Close">✕</button>
+    <div class="mv-head">
+      <h2 id="mvWord"></h2>
+      <span class="phon" id="mvPhon"></span>
+      <button class="audio-btn" id="mvAudio" title="Hear pronunciation" style="display:none">🔊</button>
+      <span class="src-tag" id="mvSrc" style="display:none"></span>
+    </div>
+    <div class="modal-scroll">
+      <div class="mv-body" id="mvBody">
+        <div id="mvDefs"></div>
+        <div id="mvImgWrap" style="display:none">
+          <img class="word-img" id="mvImg" alt="" />
+          <div class="img-credit" id="mvImgCredit"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mv-actions">
+      <button class="primary" id="mvSave">Add as flashcard</button>
+      <button class="ghost" id="mvToggleImg" style="display:none">Remove image</button>
+      <button class="ghost danger" id="mvCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmOverlay" aria-hidden="true">
+  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <button class="modal-close" id="confirmClose" title="Close" aria-label="Close">✕</button>
+    <div class="mv-head"><h2 id="confirmTitle">Delete?</h2></div>
+    <p class="confirm-body" id="confirmBody"></p>
+    <div class="mv-actions">
+      <button class="ghost danger" id="confirmOkBtn">Delete</button>
+      <button class="ghost" id="confirmCancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cardViewOverlay" aria-hidden="true">
+  <div class="modal cardview-modal" role="dialog" aria-modal="true" aria-label="Flashcard">
+    <button class="modal-close" id="cardViewClose" title="Close" aria-label="Close">✕</button>
+    <div id="cardViewInner"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var USERS_KEY   = "flashkey.users.v1";
+  var SESSION_KEY = "flashkey.session.v1";
+  var LEGACY_CARDS = "flashkey.cards.v1";
+  var LEGACY_HIST  = "flashkey.history.v1";
+  var HIST_MAX = 200;
+
+  var DICT_API = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+  var WIKT_API = "https://en.wiktionary.org/api/rest_v1/page/definition/";
+  var IMG_API  = "https://api.openverse.org/v1/images/?mature=false&page_size=8&q=";
+  var WIKI_SUMMARY_API = "https://en.wikipedia.org/api/rest_v1/page/summary/";
+  var IMG_BLOCKLIST = /\b(graffiti|street art|mural|tagger|tagging|nebula|galaxy|constellation|nasa|hubble|chandra|telescope|spacecraft|album cover|book cover|coat of arms)\b/i;
+  var SUG_API  = "https://api.datamuse.com/sug?max=8&s=";
+  var SYN_API  = "https://api.datamuse.com/words?max=14&rel_";
+  var EX_API   = "https://api.tatoeba.org/unstable/sentences?lang=eng&sort=relevance&limit=16&q=";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var themeToggle = $("themeToggle");
+  function applyTheme(theme) {
+    if (theme === "light") document.documentElement.setAttribute("data-theme", "light");
+    else document.documentElement.removeAttribute("data-theme");
+    themeToggle.textContent = theme === "light" ? "🌙" : "☀️";
+    var label = theme === "light" ? "Switch to dark mode" : "Switch to light mode";
+    themeToggle.title = label; themeToggle.setAttribute("aria-label", label);
+  }
+  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+  themeToggle.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    applyTheme(next);
+    try { localStorage.setItem("flashkey.theme", next); } catch (e) {}
+  });
+
+  function lsGet(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) { alert("Could not save - localStorage may be full or disabled."); return false; }
+  }
+  function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function weakHash(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return "w:" + h.toString(16);
+  }
+  function hashPin(pin, salt) {
+    var data = salt + "::" + pin;
+    if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+      try {
+        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(data)).then(function (buf) {
+          return "s:" + Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("");
+        }).catch(function () { return weakHash(data); });
+      } catch (e) {  }
+    }
+    return Promise.resolve(weakHash(data));
+  }
+
+  function getUsers() { return lsGet(USERS_KEY, []); }
+  function setUsers(u) { lsSet(USERS_KEY, u); }
+  function getSession() { return lsGet(SESSION_KEY, null); }
+
+  var authGate = $("authGate"), app = $("app");
+
+  function showAuth() {
+    authGate.style.display = "flex";
+    app.style.display = "none";
+    renderAuthList();
+    $("authList").style.display = "";
+    $("authCreate").style.display = "none";
+    $("authPin").style.display = "none";
+  }
+
+  function renderAuthList() {
+    var users = getUsers();
+    var wrap = $("authUsers");
+    if (!users.length) {
+      wrap.innerHTML = '<div style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:6px">No accounts yet.</div>';
+      return;
+    }
+    wrap.innerHTML = users.map(function (u) {
+      return '<button class="auth-user" data-uid="' + esc(u.id) + '">' +
+        '<span class="who">' + esc(u.name) + "</span>" +
+        '<span style="display:flex;gap:8px;align-items:center">' +
+          (u.hash ? '<span class="lock">🔒</span>' : "") +
+          '<span class="del" data-deluid="' + esc(u.id) + '" title="Delete account">✕</span>' +
+        "</span>" +
+      "</button>";
+    }).join("");
+  }
+
+  $("authUsers").addEventListener("click", function (e) {
+    var del = e.target.closest("[data-deluid]");
+    if (del) {
+      e.stopPropagation();
+      var did = del.getAttribute("data-deluid");
+      var u = getUsers().find(function (x) { return x.id === did; });
+      if (u && confirm('Delete the account "' + u.name + '" and everything it saved? This cannot be undone.')) {
+        deleteUser(did);
+        renderAuthList();
+      }
+      return;
+    }
+    var row = e.target.closest("[data-uid]");
+    if (!row) return;
+    var user = getUsers().find(function (x) { return x.id === row.getAttribute("data-uid"); });
+    if (!user) return;
+    if (user.hash) {
+      pendingUser = user;
+      $("authList").style.display = "none";
+      $("authPin").style.display = "";
+      $("authPinName").textContent = user.name;
+      $("authPinErr").textContent = "";
+      $("authPinInput").value = "";
+      $("authPinInput").focus();
+    } else {
+      signIn(user.id);
+    }
+  });
+
+  var pendingUser = null;
+
+  $("authShowCreate").addEventListener("click", function () {
+    $("authList").style.display = "none";
+    $("authCreate").style.display = "";
+    $("authCreateErr").textContent = "";
+    $("authNewName").value = "";
+    $("authNewPin").value = "";
+    $("authNewName").focus();
+  });
+  $("authCreateBack").addEventListener("click", showAuth);
+  $("authPinBack").addEventListener("click", showAuth);
+
+  $("authCreateBtn").addEventListener("click", function () {
+    var name = ($("authNewName").value || "").trim();
+    var pin = ($("authNewPin").value || "").trim();
+    if (name.length < 1) { $("authCreateErr").textContent = "Enter a name."; return; }
+    if (getUsers().some(function (u) { return u.name.toLowerCase() === name.toLowerCase(); })) {
+      $("authCreateErr").textContent = "That name is already taken on this browser.";
+      return;
+    }
+    var id = uid();
+    var salt = uid();
+    var finish = function (hash) {
+      var users = getUsers();
+      users.push({ id: id, name: name, salt: salt, hash: hash || "", createdAt: new Date().toISOString() });
+      setUsers(users);
+      if (users.length === 1) migrateLegacyInto(id);
+      signIn(id);
+    };
+    if (pin) hashPin(pin, salt).then(finish);
+    else finish("");
+  });
+  $("authNewPin").addEventListener("keydown", function (e) { if (e.key === "Enter") $("authCreateBtn").click(); });
+
+  $("authPinBtn").addEventListener("click", function () {
+    if (!pendingUser) return;
+    var pin = ($("authPinInput").value || "").trim();
+    hashPin(pin, pendingUser.salt).then(function (h) {
+      if (h === pendingUser.hash) signIn(pendingUser.id);
+      else $("authPinErr").textContent = "Wrong PIN.";
+    });
+  });
+  $("authPinInput").addEventListener("keydown", function (e) { if (e.key === "Enter") $("authPinBtn").click(); });
+
+  function signIn(id) {
+    lsSet(SESSION_KEY, { id: id, at: new Date().toISOString() });
+    location.reload();
+  }
+  function deleteUser(id) {
+    ["cards", "history", "quiz"].forEach(function (n) { lsDel("flashkey.u." + id + "." + n); });
+    setUsers(getUsers().filter(function (u) { return u.id !== id; }));
+    var s = getSession();
+    if (s && s.id === id) lsDel(SESSION_KEY);
+  }
+  function migrateLegacyInto(id) {
+    var oldCards = lsGet(LEGACY_CARDS, null);
+    var oldHist = lsGet(LEGACY_HIST, null);
+    if (oldCards && oldCards.length) lsSet("flashkey.u." + id + ".cards", oldCards);
+    if (oldHist && oldHist.length) lsSet("flashkey.u." + id + ".history", oldHist);
+  }
+
+  var session = getSession();
+  var users = getUsers();
+  var me = session && users.find(function (u) { return u.id === session.id; });
+  if (!me) { showAuth(); return; }
+
+  function K(name) { return "flashkey.u." + me.id + "." + name; }
+
+  var cards = lsGet(K("cards"), []).map(migrateEntry);
+  var history = lsGet(K("history"), []).map(migrateEntry);
+  var quiz = normalizeQuiz(lsGet(K("quiz"), null));
+  var current = null;
+
+  function saveCards() { lsSet(K("cards"), cards); }
+  function saveHist() { lsSet(K("history"), history); }
+  function saveQuiz() { lsSet(K("quiz"), quiz); }
+
+  function normalizeQuiz(q) {
+    q = q || {};
+    var s = q.srs || {};
+    return {
+      quizCount: q.quizCount || 0,
+      sessions: q.sessions || 0,
+      totalAnswers: q.totalAnswers || 0,
+      totalCorrect: q.totalCorrect || 0,
+      bestStreak: q.bestStreak || 0,
+      curStreak: q.curStreak || 0,
+      stats: q.stats || {},
+      srs: {
+        newPerDay: (typeof s.newPerDay === "number" && s.newPerDay >= 0) ? s.newPerDay : 15,
+        introDay: s.introDay || "", introCount: s.introCount || 0, reviews: s.reviews || 0
+      }
+    };
+  }
+  function wstat(word) {
+    if (!quiz.stats[word]) quiz.stats[word] = { seen: 0, correct: 0, wrong: 0, streak: 0, snoozeUntil: 0, everCleared: false };
+    return quiz.stats[word];
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function stripHTML(s) {
+    var d = document.createElement("div");
+    d.innerHTML = String(s == null ? "" : s);
+    Array.prototype.forEach.call(d.querySelectorAll("style, script"), function (n) { n.remove(); });
+    return (d.textContent || d.innerText || "")
+      .replace(/[.#][\w-]+(?:[\s>+~][.#]?[\w-]+)*\s*\{[^{}]*\}/g, "")
+      .replace(/\s+/g, " ").trim();
+  }
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var sameYear = d.getFullYear() === new Date().getFullYear();
+    return d.toLocaleDateString(undefined, sameYear ? { month: "short", day: "numeric" } : { year: "numeric", month: "short", day: "numeric" });
+  }
+  function uniqStrings(arr) {
+    var seen = {}, out = [];
+    (arr || []).forEach(function (s) {
+      s = (s == null ? "" : String(s)).trim();
+      var k = s.toLowerCase();
+      if (s && !seen[k]) { seen[k] = 1; out.push(s); }
+    });
+    return out;
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function sample(arr, n) { return shuffle(arr).slice(0, n); }
+
+  function migrateEntry(e) {
+    if (!e) return e;
+    if (Array.isArray(e.examples) && (!e.meanings || !e.meanings[0] || !e.meanings[0].definitions)) return e;
+    var meanings = [], examples = Array.isArray(e.examples) ? e.examples.slice() : [];
+    (e.meanings || []).forEach(function (m) {
+      if (m && m.definitions) {
+        if (m.definitions[0]) meanings.push({ partOfSpeech: m.partOfSpeech || "", definition: m.definitions[0].definition });
+        m.definitions.forEach(function (d) { if (d && d.example) examples.push(d.example); });
+      } else if (m) {
+        meanings.push({ partOfSpeech: m.partOfSpeech || "", definition: m.definition });
+      }
+    });
+    e.meanings = meanings.slice(0, 5);
+    e.examples = uniqStrings(examples).slice(0, 8);
+    return e;
+  }
+  function firstDefinition(entry) {
+    var m = entry.meanings && entry.meanings[0];
+    return m ? (m.definition || (m.definitions && m.definitions[0] && m.definitions[0].definition) || "") : "";
+  }
+  function hasCard(word) { return cards.some(function (c) { return c.word === word; }); }
+
+  var JUNK_SENSE = /\b(ISO 639|ISO 15924|ISO 3166|ISO 4217|language code|script code|currency code|country code|Unicode)\b/i;
+  function addSense(perPos, pos, def) {
+    def = String(def || "").trim();
+    if (!def || JUNK_SENSE.test(def)) return;
+    var list = perPos[pos] || (perPos[pos] = []);
+    if (list.length >= 2) return;
+    function key(s) { return s.toLowerCase().replace(/[^a-z ]/g, "").split(/\s+/).filter(function (w) { return w.length > 3; }); }
+    var a = {}; key(def).forEach(function (w) { a[w] = 1; });
+    for (var i = 0; i < list.length; i++) {
+      var b = key(list[i]);
+      var ov = b.filter(function (w) { return a[w]; }).length;
+      if (b.length && ov / b.length > 0.5) return;
+    }
+    list.push(def);
+  }
+  function flattenSenses(perPos) {
+    var posList = Object.keys(perPos);
+    var total = posList.reduce(function (n, p) { return n + perPos[p].length; }, 0);
+    var out = [];
+    if (total <= 7) {
+      posList.forEach(function (pos) { perPos[pos].forEach(function (def) { out.push({ partOfSpeech: pos, definition: def }); }); });
+      return out;
+    }
+    posList.forEach(function (pos) { out.push({ partOfSpeech: pos, definition: perPos[pos][0] }); });
+    posList.forEach(function (pos) { if (perPos[pos][1] && out.length < 7) out.push({ partOfSpeech: pos, definition: perPos[pos][1] }); });
+    return out.slice(0, 7);
+  }
+  function normalizeDict(data, word) {
+    var entry = { word: word, phonetic: "", audio: "", meanings: [], examples: [], source: "Dictionary API" };
+    var perPos = {};
+    (data || []).forEach(function (item) {
+      if (!entry.phonetic && item.phonetic) entry.phonetic = item.phonetic;
+      (item.phonetics || []).forEach(function (p) {
+        if (!entry.phonetic && p.text) entry.phonetic = p.text;
+        if (!entry.audio && p.audio) entry.audio = p.audio;
+      });
+      (item.meanings || []).forEach(function (m) {
+        var pos = m.partOfSpeech || "";
+        (m.definitions || []).forEach(function (d) {
+          if (d.definition) addSense(perPos, pos, d.definition);
+          if (d.example) entry.examples.push(d.example);
+        });
+      });
+    });
+    entry.meanings = flattenSenses(perPos);
+    entry.examples = uniqStrings(entry.examples).slice(0, 8);
+    return entry;
+  }
+  function normalizeWikt(data, word) {
+    var entry = { word: word, phonetic: "", audio: "", meanings: [], examples: [], source: "Wiktionary" };
+    var groups = (data && (data.en || data.English)) || [];
+    var perPos = {};
+    groups.forEach(function (m) {
+      var pos = (m.partOfSpeech || "").toLowerCase();
+      (m.definitions || []).forEach(function (d) {
+        var text = stripHTML(d.definition);
+        if (text) addSense(perPos, pos, text);
+        (d.parsedExamples || []).forEach(function (pe) { var e = stripHTML(pe.example); if (e) entry.examples.push(e); });
+        (d.examples || []).forEach(function (ex) { var e = stripHTML(ex); if (e) entry.examples.push(e); });
+      });
+    });
+    entry.meanings = flattenSenses(perPos);
+    entry.examples = uniqStrings(entry.examples).slice(0, 8);
+    return entry;
+  }
+
+  function fetchJSON(url, ms) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 12000);
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) { clearTimeout(timer); return r; })
+      .catch(function (e) { clearTimeout(timer); throw new Error(e && e.name === "AbortError" ? "timeout" : "network"); });
+  }
+
+  function tryPrimary(word) {
+    return fetchJSON(DICT_API + encodeURIComponent(word), 2500)
+      .then(function (r) {
+        if (r.status === 404) throw new Error("notfound");
+        if (!r.ok) throw new Error("http");
+        return r.json();
+      })
+      .then(function (data) {
+        var e = normalizeDict(data, word);
+        if (!e.meanings.length) throw new Error("notfound");
+        return e;
+      })
+      .catch(function (err) {
+        if (err.message === "notfound") throw err;
+        throw new Error("primary-failed");
+      });
+  }
+  function stripWikitext(s) {
+    s = String(s);
+    s = s.replace(/\{\{(?:lb|lbl|label|term-label|tlb)\|en\|([^}]*)\}\}/gi, function (m, g) {
+      var parts = g.split("|").filter(function (p) { return p && !/^_|=/.test(p) && ["and", "or", "also", "by extension", "chiefly", "usually", "often", "especially", "now", "sometimes"].indexOf(p) === -1; });
+      return parts.length ? "(" + parts.join(", ") + ") " : "";
+    });
+    s = s.replace(/\{\{(?:gloss|n-g|ngd|non-gloss definition|non gloss definition|q|qualifier)\|([^}]*)\}\}/gi, function (m, g) { return g.split("|")[0]; });
+    s = s.replace(/\{\{(?:ux|usex|uxi|coi)\|en\|((?:[^{}|]|\{\{[^{}]*\}\})*)(?:\|[^{}]*)?\}\}/gi, function (m, g) { return g; });
+    s = s.replace(/\{\{(?:alt form|alternative form of|alt sp|alternative spelling of|obs form|obsolete form of|standard spelling of|misspelling of|misspelling)\|en\|([^|}]+)[^}]*\}\}/gi, function (m, w) { return "alternative form of " + w; });
+    s = s.replace(/\{\{(?:inflection of|infl of)\|en\|([^|}]+)\|[^}]*\}\}/gi, function (m, w) { return "inflection of " + w; });
+    s = s.replace(/\{\{(present participle|gerund|past participle|simple past|plural|comparative|superlative) of\|en\|([^|}]+)[^}]*\}\}/gi, function (m, k, w) { return k + " of " + w; });
+    s = s.replace(/\{\{taxlink\|([^|}]+)[^}]*\}\}/gi, function (m, g) { return g; });
+    s = s.replace(/\{\{(?:l|m|mention|link|w|pedia)\|(?:en\|)?([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, function (m, a, b) { return b || a; });
+    s = s.replace(/\{\{[^{}]*\}\}/g, "").replace(/\{\{[^{}]*\}\}/g, "");
+    s = s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/\[\[([^\]]+)\]\]/g, "$1");
+    s = s.replace(/\[(?:https?:)?\/\/\S+\s+([^\]]+)\]/gi, function (m, text) { return text; });
+    s = s.replace(/\[(?:https?:)?\/\/\S+\]/gi, "");
+    s = s.replace(/'''?/g, "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&[a-z]+;/gi, " ");
+    return s.replace(/\s+/g, " ").replace(/\(\s*\)/g, "").replace(/\(\s+/g, "(").replace(/\s+([.,;:)])/g, "$1").trim();
+  }
+  function wiktParse(word) {
+    return fetchJSON("https://en.wiktionary.org/w/api.php?action=parse&prop=wikitext&formatversion=2&format=json&redirects=1&origin=*&page=" + encodeURIComponent(word), 6000)
+      .then(function (r) { if (!r.ok) throw new Error("fallback-failed"); return r.json(); })
+      .then(function (j) {
+        if (j && j.error && /missingtitle|nosuchpage/i.test(j.error.code || "")) throw new Error("notfound");
+        var wt = j && j.parse && j.parse.wikitext;
+        if (!wt) throw new Error("fallback-failed");
+        var em = wt.match(/(?:^|\n)==\s*English\s*==\s*\n([\s\S]*?)(?:\n==[^=\n]|\n----\s*\n|$)/);
+        if (!em) throw new Error("notfound");
+        var POS_HEAD = /^={3,5}\s*(Noun|Verb|Adjective|Adverb|Interjection|Preposition|Conjunction|Pronoun|Numeral|Determiner|Phrase|Proverb|Prepositional phrase)\s*={3,5}\s*$/i;
+        var OTHER_HEAD = /^={2,5}\s*(Etymology|Pronunciation|References|Anagrams|Derived|Related|Descendants|Translations|See also|Usage notes|Alternative forms|Further reading|Hyponyms|Hypernyms|Synonyms|Antonyms|Quotations|Coordinate|Holonyms|Meronyms|Conjugation|Declension|Inflection)/i;
+        var entry = { word: word, phonetic: "", audio: "", meanings: [], examples: [], source: "Wiktionary" };
+        var perPos = {}, cur = null;
+        em[1].split("\n").forEach(function (raw) {
+          var line = raw.replace(/\s+$/, "");
+          var pm = line.match(POS_HEAD);
+          if (pm) { cur = pm[1].toLowerCase().replace("prepositional phrase", "phrase"); return; }
+          if (OTHER_HEAD.test(line)) { cur = null; return; }
+          if (/^#:\s*\S/.test(line) && cur) {
+            var ex = stripWikitext(line.replace(/^#:+\s*/, ""));
+            var ew = ex.split(" ").length;
+            if (ex && !/[{}[\]|]/.test(ex) && /[a-z]/i.test(ex) && ew >= 3 && ew <= 30) entry.examples.push(ex);
+            return;
+          }
+          if (/^#[:*]/.test(line)) return;
+          if (!cur) return;
+          var dm = line.match(/^#{1,3}([^:*#].*)$/);
+          if (!dm) return;
+          var def = stripWikitext(dm[1]);
+          if (def && def.replace(/[^a-z]/gi, "").length > 1) addSense(perPos, cur, def);
+        });
+        entry.meanings = flattenSenses(perPos);
+        if (!entry.meanings.length) throw new Error("notfound");
+        entry.examples = uniqStrings(entry.examples).slice(0, 8);
+        return entry;
+      });
+  }
+  function tryFallback(word) {
+    return wiktParse(word).catch(function (e) {
+      if (e.message === "notfound") throw e;
+      return fetchJSON(WIKT_API + encodeURIComponent(word), 10000)
+        .then(function (r) {
+          if (r.status === 404) throw new Error("notfound");
+          if (!r.ok) throw new Error("fallback-failed");
+          return r.json();
+        })
+        .then(function (data) {
+          var e2 = normalizeWikt(data, word);
+          if (!e2.meanings.length) throw new Error("notfound");
+          return e2;
+        });
+    });
+  }
+  var REDIRECT_RE = /^(?:a\s+)?(?:(?:common|commonly|obsolete|archaic|dated|rare|nonstandard|informal|alternative|alternate|superseded|proscribed|dialectal|pronunciation|eye[\s-]?dialectal?|mis[\s-]?spelled|mis[\s-]?spelt)\s+)*(?:mis[\s-]?spelling|spelling|form) of\s+(?:the\s+word\s+)?([a-z][a-z'’-]*(?:\s+[a-z][a-z'’-]*){0,3})/i;
+  function defHead(def) {
+    return String(def || "").trim().replace(/^\((?:[^()]|\([^()]*\))*\)\s*/, "").split(/[(;,\u2014:]/)[0].trim();
+  }
+  function redirectTarget(entry) {
+    var ms = (entry && entry.meanings) || [];
+    if (!ms.length) return null;
+    var hit = null;
+    for (var i = 0; i < ms.length; i++) {
+      var head = defHead(ms[i].definition);
+      var mm = REDIRECT_RE.exec(head);
+      if (!mm || head.split(/\s+/).length > 6) return null;
+      if (!hit) hit = mm[1].toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ").trim();
+    }
+    return hit;
+  }
+  var INFLECTION_KW = /\b(participle|gerund|plural|simple past|past tense|present tense|preterite|comparative|superlative|third[- ]person|inflection|conjugation|infinitive|imperative|subjunctive|alternative form|obsolete form|singular of|nominative of|genitive of|dative of|accusative of|feminine of|masculine of|diminutive of)\b/i;
+  function senseLemma(def) {
+    var head = defHead(def);
+    if (!INFLECTION_KW.test(head)) return null;
+    var ofs = head.match(/\bof\s+(?:the\s+(?:word|verb|noun|adjective|form)\s+)?[a-z][a-z'’-]+/gi);
+    if (!ofs || !ofs.length) return null;
+    return ofs[ofs.length - 1].replace(/^.*\bof\s+(?:the\s+\w+\s+)?/i, "").toLowerCase().replace(/’/g, "'");
+  }
+  function resolveForms(entry, _depth) {
+    var ms = (entry && entry.meanings) || [];
+    if (!ms.length) return Promise.resolve(entry);
+    var tagged = ms.map(function (m) { return { m: m, lemma: senseLemma(m.definition) }; });
+    var lemmas = tagged.filter(function (t) { return t.lemma; }).map(function (t) { return t.lemma; })
+      .filter(function (l, i, a) { return a.indexOf(l) === i && l !== entry.word && /^[a-z][a-z'’-]+$/.test(l); }).slice(0, 2);
+    if (!lemmas.length) return Promise.resolve(entry);
+    return Promise.all(lemmas.map(function (l) {
+      return getDefinition(l, (_depth || 0) + 1).catch(function () { return null; });
+    })).then(function (list) {
+      var bases = {};
+      lemmas.forEach(function (l, i) { if (list[i] && list[i].meanings && list[i].meanings.length) bases[l] = list[i]; });
+      if (!Object.keys(bases).length) return entry;
+      var own = tagged.filter(function (t) { return !t.lemma; });
+      if (!own.length && lemmas.length === 1 && bases[lemmas[0]]) {
+        var b = bases[lemmas[0]];
+        b.inflectionOf = lemmas[0];
+        b.word = entry.word;
+        b.examples = uniqStrings((entry.examples || []).concat(b.examples || [])).slice(0, 10);
+        return b;
+      }
+      var hasOwn = own.length > 0;
+      var out = [], substituted = false;
+      tagged.forEach(function (t) {
+        if (!t.lemma || !bases[t.lemma]) { out.push(t.m); return; }
+        var bm = bases[t.lemma].meanings;
+        var samePos = bm.filter(function (x) { return x.partOfSpeech === t.m.partOfSpeech; });
+        var use = samePos.length ? samePos : (hasOwn ? null : bm);
+        if (!use) return;
+        use.slice(0, 2).forEach(function (lm) {
+          out.push({ partOfSpeech: lm.partOfSpeech, definition: t.lemma + ": " + lm.definition });
+          substituted = true;
+        });
+      });
+      if (!out.length) return entry;
+      var seen = {};
+      entry.meanings = out.filter(function (m) { var k = (m.definition || "").toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6);
+      if (substituted) {
+        entry.inflectionOf = lemmas[0];
+        entry.examples = uniqStrings((entry.examples || []).concat((bases[lemmas[0]].examples || []).slice(0, 3))).slice(0, 10);
+      }
+      return entry;
+    });
+  }
+  var STOPWORDS = new Set(("the a an and or but of to in on at by for with from as is are was were be been being this that " +
+    "these those his her its their your our my it he she they we you i not no").split(" "));
+  function sortByRarity(words) {
+    return Promise.all(words.map(function (w) {
+      return fetchJSON("https://api.datamuse.com/words?max=1&md=f&sp=" + encodeURIComponent(w), 4000)
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (j) {
+          var hit = (Array.isArray(j) ? j : [])[0];
+          var ft = hit && hit.word === w && (hit.tags || []).filter(function (t) { return t.indexOf("f:") === 0; })[0];
+          return { w: w, f: ft ? parseFloat(ft.slice(2)) : 1e9 };
+        })
+        .catch(function () { return { w: w, f: 1e9 }; });
+    })).then(function (scored) {
+      scored.sort(function (a, b) { return a.f - b.f; });
+      return scored.map(function (s) { return s.w; });
+    });
+  }
+  function getDefinition(word, _depth) {
+    word = String(word || "").toLowerCase().replace(/\s+/g, " ").trim();
+    var isPhrase = /\s/.test(word);
+    var one = isPhrase
+      ? tryFallback(word)
+      : (function () {
+          var dP = tryPrimary(word).then(function (v) { return { ok: v }; }, function (e) { return { err: e.message }; });
+          var wP = wiktParse(word).then(function (v) { return { ok: v }; }, function (e) { return { err: e.message }; });
+          return Promise.all([dP, wP]).then(function (r) {
+            var d = r[0].ok, w = r[1].ok;
+            if (d && w) {
+              var pos = {};
+              d.meanings.forEach(function (m) { pos[m.partOfSpeech] = 1; });
+              return (Object.keys(pos).length >= 2 && d.meanings.length >= w.meanings.length) ? d : w;
+            }
+            if (d || w) return d || w;
+            if (r[0].err === "notfound" && r[1].err === "notfound") throw new Error("notfound");
+            setStatus("Dictionaries didn’t answer - retrying…", "info");
+            return tryFallback(word).catch(function (ferr) {
+              throw new Error(ferr.message === "notfound" ? "notfound" : "unavailable");
+            });
+          });
+        })();
+    return one.then(function (entry) {
+      if (_depth) return entry;
+      var target = redirectTarget(entry);
+      if (target && target !== word && /^[a-z][a-z'’ -]*$/.test(target) && target.split(" ").length <= 4) {
+        return getDefinition(target, 1).then(function (real) { real.correctedFrom = word; return real; }).catch(function () { return entry; });
+      }
+      return resolveForms(entry, _depth);
+    }, function (err) {
+      if (isPhrase && !_depth && (err.message === "notfound" || err.message === "fallback-failed")) {
+        var parts = word.split(" ");
+        var combinePhrase = function () {
+          var content = parts.filter(function (p) { return p.length > 1 && !STOPWORDS.has(p); });
+          var pool = (content.length ? content : parts).slice(0, 3);
+          var orderedP = pool.length > 1 ? sortByRarity(pool) : Promise.resolve(pool);
+          return orderedP.then(function (ordered) {
+            var lookOne = function (w) { return getDefinition(w, 1).catch(function () { return null; }); };
+            return Promise.all(ordered.map(lookOne))
+              .then(function (looked) {
+                var retryAt = [];
+                looked.forEach(function (r, i) { if (!r || !r.meanings || !r.meanings.length) retryAt.push(i); });
+                if (!retryAt.length) return looked;
+                return Promise.all(retryAt.map(function (i) { return lookOne(ordered[i]); })).then(function (retried) {
+                  retryAt.forEach(function (i, j) { looked[i] = retried[j]; });
+                  return looked;
+                });
+              })
+              .then(function (looked) {
+                var combined = { word: word, phonetic: "", audio: "", meanings: [], examples: [], source: "Wiktionary", combined: true, combinedFrom: [] };
+                ordered.forEach(function (w, i) {
+                  var r = looked[i];
+                  if (!r || !r.meanings || !r.meanings.length) return;
+                  combined.combinedFrom.push(w);
+                  r.meanings.slice(0, 2).forEach(function (m) { combined.meanings.push({ partOfSpeech: m.partOfSpeech, definition: w + ": " + m.definition }); });
+                  combined.examples = combined.examples.concat((r.examples || []).slice(0, 2));
+                });
+                if (!combined.meanings.length) throw new Error("notfound");
+                combined.meanings = combined.meanings.slice(0, 6);
+                combined.examples = uniqStrings(combined.examples).slice(0, 8);
+                return combined;
+              });
+          });
+        };
+        return getDefinition(parts.join("-"), 1).then(function (hyph) {
+          hyph.correctedFrom = word;
+          return hyph;
+        }, combinePhrase);
+      }
+      throw new Error(err.message === "notfound" ? "notfound" : "unavailable");
+    });
+  }
+
+  function editDistance(a, b) {
+    a = String(a); b = String(b);
+    var m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    var prev = [], i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      var cur = [i];
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+  function datamuseSpell(qs) {
+    return fetchJSON("https://api.datamuse.com/words?max=15&md=f&" + qs, 5000)
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (j) {
+        if (!Array.isArray(j)) return [];
+        return j.map(function (x) {
+          var w = String(x.word || "").toLowerCase().trim();
+          var ft = (x.tags || []).filter(function (t) { return t.indexOf("f:") === 0; })[0];
+          return { word: w, freq: ft ? parseFloat(ft.slice(2)) : 0 };
+        }).filter(function (x) { return x.word && /^[a-z][a-z'-]*$/.test(x.word); });
+      })
+      .catch(function () { return []; });
+  }
+  function datamuseSug(word) {
+    return fetchJSON(SUG_API + encodeURIComponent(word), 5000)
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (j) {
+        if (!Array.isArray(j)) return [];
+        return j.map(function (x) { return { word: String(x.word || "").toLowerCase().trim(), freq: 0 }; })
+          .filter(function (x) { return x.word && /^[a-z][a-z'-]*$/.test(x.word); });
+      })
+      .catch(function () { return []; });
+  }
+  function suggestWord(word) {
+    word = String(word || "").toLowerCase().trim();
+    if (word.length < 2 || /[^a-z'’-]/.test(word)) return Promise.resolve(null);
+    var L = word.length;
+    var maxEdit = Math.max(2, Math.round(L * 0.34));
+    var raw = [1, Math.ceil(L * 0.3), Math.ceil(L * 0.5), Math.ceil(L * 0.7), L - 1], cuts = [], seen = {};
+    raw.forEach(function (i) { if (i >= 1 && i <= L - 1 && !seen[i]) { seen[i] = 1; cuts.push(i); } });
+    var qs = [
+      "sp=" + encodeURIComponent(word),
+      "sp=" + encodeURIComponent(word + "*"),
+      "sp=" + encodeURIComponent("*" + word)
+    ];
+    cuts.forEach(function (i) {
+      qs.push("sp=" + encodeURIComponent(word.slice(0, i) + "*" + word.slice(i)));
+      qs.push("sp=" + encodeURIComponent(word.slice(0, i) + "*" + word.slice(i + 2)));
+    });
+    var jobs = [datamuseSug(word)].concat(qs.map(datamuseSpell));
+    return Promise.all(jobs).then(function (lists) {
+      var freq = {};
+      lists.forEach(function (list) {
+        list.forEach(function (x) { if (!(x.word in freq) || x.freq > freq[x.word]) freq[x.word] = x.freq; });
+      });
+      var wKey = word.split("").sort().join("");
+      var best = null, bestScore = -Infinity;
+      Object.keys(freq).forEach(function (cand) {
+        if (cand === word) return;
+        var d = editDistance(cand, word);
+        if (d > maxEdit) return;
+        var anagram = cand.length === L && cand.split("").sort().join("") === wKey;
+        var score = Math.log(freq[cand] + 0.02) / Math.LN10 - 1.6 * d - 0.5 * Math.abs(cand.length - L)
+          - (cand.charAt(0) === word.charAt(0) ? 0 : 1) + (anagram ? 4 : 0);
+        if (score > bestScore) { bestScore = score; best = cand; }
+      });
+      return best;
+    }).catch(function () { return null; });
+  }
+
+  function wikiThumb(word) {
+    return fetchJSON(WIKI_SUMMARY_API + encodeURIComponent(word), 5000)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || j.type !== "standard" || !j.thumbnail || !j.thumbnail.source) return null;
+        return { url: j.thumbnail.source, credit: "Wikipedia" };
+      })
+      .catch(function () { return null; });
+  }
+  function openverseImage(word) {
+    return fetchJSON(IMG_API + encodeURIComponent(word), 9000)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var results = (j && j.results) || [];
+        if (!results.length) return null;
+        var pick = results.find(function (it) {
+          var text = (it.title || "") + " " + (it.tags || []).map(function (t) { return t.name || ""; }).join(" ");
+          return !IMG_BLOCKLIST.test(text);
+        }) || results[0];
+        var url = pick.thumbnail || pick.url;
+        if (!url) return null;
+        return { url: url, credit: (pick.creator ? pick.creator + " · " : "") + (pick.source || "Openverse") };
+      })
+      .catch(function () { return null; });
+  }
+  function fetchImage(word) {
+    return wikiThumb(word).then(function (img) { return img || openverseImage(word); });
+  }
+
+  function wordRegex(word) {
+    var w = (word || "").toLowerCase().trim();
+    var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    var stem = function (s) { return s.length > 4 ? s.slice(0, s.length - 2) : s; };
+    if (/\s/.test(w)) {
+      return new RegExp("^" + w.split(/\s+/).map(function (p) { return "(?=.*\\b" + esc(stem(p)) + ")"; }).join(""), "i");
+    }
+    return new RegExp("\\b" + esc(stem(w)), "i");
+  }
+  function wholeWordRegex(word) {
+    var w = (word || "").toLowerCase();
+    var stem = w.length > 4 ? w.slice(0, w.length - 2) : w;
+    return new RegExp("\\b" + stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[a-z]*\\b", "i");
+  }
+  function goodSentence(t, re) {
+    if (t.length < 20 || t.length > 165) return false;
+    if (t.split(/\s+/).length < 4) return false;
+    if (!/[.?!"]$/.test(t)) return false;
+    return re.test(t);
+  }
+  function fetchExamples(word) {
+    var re = wordRegex(word);
+    return fetchJSON(EX_API + encodeURIComponent(word), 4500)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var rows = (j && j.data) || [];
+        return rows.map(function (s) { return (s.text || "").replace(/\s+/g, " ").trim(); })
+          .filter(function (t) { return goodSentence(t, re); })
+          .slice(0, 6);
+      })
+      .catch(function () { return []; });
+  }
+
+  function fetchSyn(word, rel) {
+    return fetchJSON(SYN_API + rel + "=" + encodeURIComponent(word) + "&max=14", 6000)
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (j) {
+        return (Array.isArray(j) ? j : []).map(function (x) { return (x.word || "").trim(); })
+          .filter(function (w) { return w && w !== word && !/[^a-zA-Z' -]/.test(w); })
+          .slice(0, 12);
+      })
+      .catch(function () { return []; });
+  }
+
+  function enrichExamples(entry) {
+    if (!entry || !entry.word || entry._exFetched) return;
+    entry._exFetched = true;
+    if ((entry.examples || []).length >= 4) return;
+    fetchExamples(entry.word).then(function (more) {
+      if (!more || !more.length) return;
+      entry.examples = uniqStrings((entry.examples || []).concat(more)).slice(0, 8);
+      entry.tatoeba = true;
+      if (current === entry) renderModal(entry);
+      var changed = false;
+      cards = cards.map(function (c) {
+        if (c.word === entry.word) { changed = true; return Object.assign({}, c, { examples: entry.examples, tatoeba: true }); }
+        return c;
+      });
+      history = history.map(function (h) { return h.word === entry.word ? Object.assign({}, h, { examples: entry.examples, tatoeba: true }) : h; });
+      saveHist();
+      if (changed) { saveCards(); renderGrid(); }
+    });
+  }
+
+  var _voice = null;
+  function pickVoice() {
+    var vs = (window.speechSynthesis && window.speechSynthesis.getVoices && window.speechSynthesis.getVoices()) || [];
+    if (!vs.length) return null;
+    var en = vs.filter(function (v) { return /^en(-|_|\b)/i.test(v.lang || ""); });
+    var pool = en.length ? en : vs;
+    var tests = [
+      function (v) { return /natural|neural/i.test(v.name); },
+      function (v) { return /google/i.test(v.name); },
+      function (v) { return /(samantha|ava|allison|aaron|zoe|serena)/i.test(v.name); },
+      function (v) { return /^en-US/i.test(v.lang) && v.localService; },
+      function (v) { return /^en-US/i.test(v.lang); },
+      function (v) { return /^en-GB/i.test(v.lang); },
+      function () { return true; }
+    ];
+    for (var i = 0; i < tests.length; i++) for (var j = 0; j < pool.length; j++) if (tests[i](pool[j])) return pool[j];
+    return pool[0];
+  }
+  if ("speechSynthesis" in window) {
+    _voice = pickVoice();
+    window.speechSynthesis.onvoiceschanged = function () { _voice = pickVoice() || _voice; };
+  }
+  function ttsSpeak(text) {
+    try {
+      if (!("speechSynthesis" in window)) return;
+      if (!_voice) _voice = pickVoice();
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      if (_voice) { u.voice = _voice; u.lang = _voice.lang; } else { u.lang = "en-US"; }
+      u.rate = 0.95; u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function googleTTS(text) {
+    return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=" + encodeURIComponent(text.slice(0, 190));
+  }
+  function playChain(urls, i, text) {
+    if (i >= urls.length) { ttsSpeak(text); return; }
+    var a = new Audio(), moved = false;
+    var next = function () { if (moved) return; moved = true; playChain(urls, i + 1, text); };
+    a.onerror = next;
+    a.onplaying = function () { moved = true; };
+    try {
+      a.src = urls[i];
+      var p = a.play();
+      if (p && p.catch) p.catch(next);
+    } catch (e) { next(); }
+  }
+  function speak(text, audioUrl) {
+    text = (text || "").trim();
+    if (!text) return;
+    var urls = [];
+    if (audioUrl) urls.push(audioUrl);
+    urls.push(googleTTS(text));
+    playChain(urls, 0, text);
+  }
+
+  function entryBodyHTML(entry) {
+    var e = migrateEntry(entry);
+    var lastPos = "";
+    var defs = (e.meanings || []).map(function (m) {
+      var showTag = m.partOfSpeech && m.partOfSpeech !== lastPos;
+      lastPos = m.partOfSpeech || lastPos;
+      var tag = showTag ? '<span class="pos-tag">' + esc(m.partOfSpeech) + "</span>" : '<span class="pos-tag" style="opacity:0">•</span>';
+      return '<div class="def-row">' + tag + esc(m.definition || "") + "</div>";
+    }).join("");
+    var exItems = (e.examples || []).map(function (s) {
+      return "<li><span>" + esc(s) + "</span><button class=\"ex-say\" title=\"Hear this sentence\" data-say=\"" + esc(s) + "\">🔊</button></li>";
+    }).join("");
+    var exBlock = exItems
+      ? '<div class="ex-head">Examples in use</div><ul class="ex-list">' + exItems + "</ul>"
+      : '<div class="ex-head">Examples in use</div><div class="ex-none">Looking for example sentences…</div>';
+    return '<div class="defs">' + defs + "</div>" + exBlock;
+  }
+
+  var statusEl = $("status");
+  function setStatus(msg, kind) { statusEl.textContent = msg; statusEl.className = "status show " + (kind || "info"); }
+
+  var wordInput = $("wordInput"), lookupBtn = $("lookupBtn");
+
+  function lookup(forceWord, isCorrection) {
+    var word = (forceWord || wordInput.value || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (!word) { wordInput.focus(); return; }
+    if (/[^a-z'’ -]/.test(word) || !/[a-z]/.test(word)) { setStatus("Enter an English word or short phrase (letters only).", "err"); return; }
+    if (word.split(" ").length > 4) { setStatus("That’s a bit long - try a single word or a 2-4 word phrase.", "err"); return; }
+
+    lookupBtn.disabled = true;
+    setStatus((isCorrection ? "Trying the closest match, “" + word + "” …" : "Looking up “" + word + "” …"), "info");
+
+    var theEntry = null;
+    getDefinition(word)
+      .then(function (entry) {
+        theEntry = entry;
+        if (entry && entry.correctedFrom) { word = entry.word; wordInput.value = entry.word; isCorrection = true; }
+        recordHistory(entry);
+        openModal(entry);
+        setStatus("Fetching an image for “" + word + "” …", "info");
+        return fetchImage(word);
+      })
+      .then(function (img) {
+        if (!theEntry) return;
+        if (img) { theEntry.image = img.url; theEntry.imageCredit = img.credit; recordHistory(theEntry); }
+        if (current && current.word === theEntry.word) renderModal(current);
+        var note = "";
+        if (theEntry.combined && theEntry.combinedFrom && theEntry.combinedFrom.length) {
+          note = "No fixed dictionary entry for “" + word + "”. Showing " +
+            (theEntry.combinedFrom.length > 1 ? "its key words: " + theEntry.combinedFrom.join(", ") : "its key word, “" + theEntry.combinedFrom[0] + "”") + ". ";
+        } else if (theEntry.inflectionOf) {
+          note = "“" + word + "” is a form of “" + theEntry.inflectionOf + "”. Showing what it means. ";
+        } else if (isCorrection) {
+          note = "Showing “" + word + "” (closest match to what you typed). ";
+        }
+        var cta = hasCard(theEntry.word) ? "You already have “" + theEntry.word + "” saved in My Cards." : "Add it as a flashcard, or just close.";
+        setStatus(note + cta + " It’s saved in History either way.", "ok");
+      })
+      .catch(function (err) {
+        var m = err && err.message;
+        if (m === "notfound" || m === "unavailable") {
+          var down = "Couldn’t reach either dictionary right now (the Free Dictionary API has frequent outages). Wait a minute and try again."
+            + (location.protocol === "file:"
+              ? " You also opened this as a local file - run it from a local web server."
+              : " An extension, ad-blocker, VPN or firewall could also be blocking the request.");
+          if (isCorrection || / /.test(word)) {
+            setStatus(m === "notfound"
+              ? (/ /.test(word) ? "No dictionary entry for “" + word + "”. Try a single word." : "No dictionary entry found for “" + word + "”. Check the spelling.")
+              : down, "err");
+            return;
+          }
+          setStatus("No entry for “" + word + "” - looking for the closest word …", "info");
+          suggestWord(word).then(function (alt) {
+            if (alt) { wordInput.value = alt; lookup(alt, true); }
+            else if (m === "unavailable") setStatus(down, "err");
+            else setStatus("No entry found for “" + word + "” in either dictionary, and no close match. Check the spelling.", "err");
+          });
+          return;
+        }
+        setStatus("Something went wrong looking that up. Try again.", "err");
+      })
+      .finally(function () { lookupBtn.disabled = false; });
+  }
+  lookupBtn.addEventListener("click", function () { lookup(); });
+  wordInput.addEventListener("keydown", function (e) { if (e.key === "Enter") lookup(); });
+
+  var histList = $("histList"), histEmpty = $("histEmpty"), histFilter = $("histFilter"),
+      histCount = $("histCount"), clearHistBtn = $("clearHistBtn");
+
+  function recordHistory(entry) {
+    var rec = {
+      word: entry.word, phonetic: entry.phonetic || "", audio: entry.audio || "",
+      meanings: entry.meanings, examples: entry.examples || [],
+      image: entry.image || "", imageCredit: entry.imageCredit || "",
+      source: entry.source || "", tatoeba: !!entry.tatoeba, at: new Date().toISOString()
+    };
+    history = history.filter(function (h) { return h.word !== rec.word; });
+    history.unshift(rec);
+    if (history.length > HIST_MAX) history = history.slice(0, HIST_MAX);
+    saveHist();
+    renderHistory();
+    updateCounts();
+  }
+  function renderHistory() {
+    var q = (histFilter.value || "").trim().toLowerCase();
+    var list = q ? history.filter(function (h) { return h.word.indexOf(q) !== -1; }) : history;
+    histList.innerHTML = list.map(function (h) {
+      var badge = hasCard(h.word) ? '<span class="hist-badge">saved</span>' : "";
+      return '<div class="hist-row" data-word="' + esc(h.word) + '">' +
+        '<div class="hist-main"><span class="hist-word">' + esc(h.word) + '</span>' +
+        '<span class="hist-snippet">' + esc(firstDefinition(h) || "-") + "</span></div>" +
+        '<div class="hist-meta">' + badge + '<span class="hist-date">' + esc(fmtDate(h.at)) + "</span>" +
+        '<button class="hist-del" title="Remove from history" data-histdel="' + esc(h.word) + '">✕</button></div></div>';
+    }).join("");
+    histEmpty.style.display = history.length ? "none" : "block";
+    if (history.length && !list.length) { histEmpty.style.display = "block"; histEmpty.textContent = "No looked-up words match “" + q + "”."; }
+    else if (!history.length) { histEmpty.textContent = "No lookups yet. Every word you look up is logged here, saved as a card or not."; }
+  }
+  histList.addEventListener("click", function (e) {
+    var del = e.target.closest("[data-histdel]");
+    if (del) {
+      history = history.filter(function (h) { return h.word !== del.getAttribute("data-histdel"); });
+      saveHist(); renderHistory(); updateCounts();
+      return;
+    }
+    var row = e.target.closest(".hist-row");
+    if (row) {
+      var rec = history.find(function (h) { return h.word === row.getAttribute("data-word"); });
+      if (rec) openModal(JSON.parse(JSON.stringify(rec)));
+    }
+  });
+  histFilter.addEventListener("input", renderHistory);
+  clearHistBtn.addEventListener("click", function () {
+    if (!history.length) return;
+    if (confirm("Clear the entire lookup history (" + history.length + " words)? Saved flashcards are not affected.")) {
+      history = []; saveHist(); renderHistory(); updateCounts();
+    }
+  });
+
+  var modal = $("modal"), mvWord = $("mvWord"), mvPhon = $("mvPhon"), mvAudio = $("mvAudio"),
+      mvSrc = $("mvSrc"), mvBody = $("mvBody"), mvDefs = $("mvDefs"), mvImgWrap = $("mvImgWrap"),
+      mvImg = $("mvImg"), mvImgCredit = $("mvImgCredit"), mvSave = $("mvSave"),
+      mvToggleImg = $("mvToggleImg"), mvCancel = $("mvCancel"), mvClose = $("mvClose");
+
+  function openModal(entry) {
+    current = entry;
+    renderModal(entry);
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    document.addEventListener("keydown", onModalKey);
+    enrichExamples(entry);
+  }
+  function renderModal(entry) {
+    mvWord.textContent = entry.word;
+    mvPhon.textContent = entry.phonetic || "";
+    mvDefs.innerHTML = entryBodyHTML(entry);
+    if (entry.source) { mvSrc.textContent = entry.source; mvSrc.style.display = ""; } else mvSrc.style.display = "none";
+    mvAudio.style.display = "inline-flex";
+    mvAudio.onclick = function () { speak(entry.word, entry.audio); };
+    if (entry.image) {
+      mvImg.src = entry.image; mvImg.alt = entry.word; mvImgCredit.textContent = entry.imageCredit || "";
+      mvImgWrap.style.display = "block"; mvBody.className = "mv-body has-img"; mvToggleImg.style.display = "";
+    } else {
+      mvImgWrap.style.display = "none"; mvBody.className = "mv-body"; mvToggleImg.style.display = "none";
+    }
+    var already = hasCard(entry.word);
+    mvSave.textContent = already ? "Already in My Cards ✓" : "Add as flashcard";
+    mvSave.disabled = already;
+    mvSave.title = already ? "You already have this word saved. Open My Cards to view, tag, or delete it." : "";
+  }
+  function closeModal() {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+    document.removeEventListener("keydown", onModalKey);
+    current = null;
+  }
+  function onModalKey(e) { if (e.key === "Escape") closeModal(); }
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  mvClose.addEventListener("click", closeModal);
+  mvCancel.addEventListener("click", closeModal);
+
+  var confirmOverlay = $("confirmOverlay"), confirmTitle = $("confirmTitle"), confirmBody = $("confirmBody"),
+      confirmOkBtn = $("confirmOkBtn"), confirmCancelBtn = $("confirmCancelBtn"), confirmClose = $("confirmClose");
+  var confirmResolve = null;
+  function confirmDialog(title, body, okLabel) {
+    confirmTitle.textContent = title;
+    confirmBody.textContent = body;
+    confirmOkBtn.textContent = okLabel || "Delete";
+    confirmOverlay.classList.add("show");
+    confirmOverlay.setAttribute("aria-hidden", "false");
+    document.addEventListener("keydown", onConfirmKey);
+    return new Promise(function (resolve) { confirmResolve = resolve; });
+  }
+  function closeConfirm(result) {
+    confirmOverlay.classList.remove("show");
+    confirmOverlay.setAttribute("aria-hidden", "true");
+    document.removeEventListener("keydown", onConfirmKey);
+    if (confirmResolve) { var r = confirmResolve; confirmResolve = null; r(result); }
+  }
+  function onConfirmKey(e) { if (e.key === "Escape") closeConfirm(false); }
+  confirmOverlay.addEventListener("click", function (e) { if (e.target === confirmOverlay) closeConfirm(false); });
+  confirmClose.addEventListener("click", function () { closeConfirm(false); });
+  confirmCancelBtn.addEventListener("click", function () { closeConfirm(false); });
+  confirmOkBtn.addEventListener("click", function () { closeConfirm(true); });
+
+  var cardViewOverlay = $("cardViewOverlay"), cardViewInner = $("cardViewInner"), cardViewClose = $("cardViewClose");
+  function openCardView(id) {
+    var card = cards.find(function (c) { return c.id === id; });
+    if (!card) return;
+    cardViewInner.innerHTML = cardFaceHTML(card, true) + tagEditorHTML(card);
+    cardViewOverlay.classList.add("show");
+    cardViewOverlay.setAttribute("aria-hidden", "false");
+    document.addEventListener("keydown", onCardViewKey);
+  }
+  function closeCardView() {
+    cardViewOverlay.classList.remove("show");
+    cardViewOverlay.setAttribute("aria-hidden", "true");
+    cardViewInner.innerHTML = "";
+    document.removeEventListener("keydown", onCardViewKey);
+  }
+  function onCardViewKey(e) { if (e.key === "Escape") closeCardView(); }
+  cardViewOverlay.addEventListener("click", function (e) { if (e.target === cardViewOverlay) closeCardView(); });
+  cardViewClose.addEventListener("click", closeCardView);
+  cardViewInner.addEventListener("click", function (e) {
+    var sw = e.target.closest("[data-say-word]");
+    if (sw) { e.stopPropagation(); speak(sw.getAttribute("data-say-word")); return; }
+    var se = e.target.closest("[data-say]");
+    if (se) { e.stopPropagation(); speak(se.getAttribute("data-say")); return; }
+    var tx = e.target.closest("[data-tagdel]");
+    if (tx) {
+      e.stopPropagation();
+      var ed = tx.closest("[data-tagcard]"); var id = ed && ed.getAttribute("data-tagcard");
+      var card = cards.find(function (c) { return c.id === id; });
+      if (card) { setCardTags(id, (card.tags || []).filter(function (x) { return x !== tx.getAttribute("data-tagdel"); })); openCardView(id); }
+      return;
+    }
+    if (e.target.closest(".tag-editor")) return;
+    var fl = e.target.closest(".flip");
+    if (fl) fl.classList.toggle("flipped");
+  });
+  cardViewInner.addEventListener("keydown", function (e) {
+    var inp = e.target.closest(".tag-add");
+    if (!inp || e.key !== "Enter") return;
+    e.preventDefault();
+    var ed = inp.closest("[data-tagcard]"); var id = ed && ed.getAttribute("data-tagcard");
+    var card = cards.find(function (c) { return c.id === id; });
+    var t = normTag(inp.value);
+    if (card && t) { setCardTags(id, (card.tags || []).concat(t)); openCardView(id); }
+  });
+  mvDefs.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-say]");
+    if (b) speak(b.getAttribute("data-say"));
+  });
+  mvToggleImg.addEventListener("click", function () {
+    if (!current) return;
+    current.image = ""; current.imageCredit = "";
+    if (hasCard(current.word)) {
+      cards = cards.map(function (c) { return c.word === current.word ? Object.assign({}, c, { image: "", imageCredit: "" }) : c; });
+      saveCards(); renderGrid();
+    }
+    renderModal(current);
+  });
+  mvSave.addEventListener("click", function () {
+    if (!current || hasCard(current.word)) return;
+    var word = current.word;
+    var card = {
+      id: uid(), word: word, phonetic: current.phonetic || "", audio: current.audio || "",
+      meanings: current.meanings, examples: current.examples || [],
+      image: current.image || "", imageCredit: current.imageCredit || "",
+      source: current.source || "", tatoeba: !!current.tatoeba, tags: [],
+      createdAt: new Date().toISOString()
+    };
+    cards.unshift(card);
+    saveCards(); renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro();
+    closeModal();
+    setStatus("Added the “" + word + "” flashcard.", "ok");
+    wordInput.value = ""; wordInput.focus();
+  });
+
+  var grid = $("grid"), emptyState = $("emptyState"), cardCount = $("cardCount"),
+      filterInput = $("filterInput"), flipAllBtn = $("flipAllBtn"), clearAllBtn = $("clearAllBtn"),
+      selectModeBtn = $("selectModeBtn"), selectAllBtn = $("selectAllBtn"), deleteSelectedBtn = $("deleteSelectedBtn"), selectCount = $("selectCount");
+  var selectMode = false, selectedIds = {};
+
+  function cardFaceHTML(card, big) {
+    var thumb = card.image
+      ? '<div class="thumb-wrap"><img class="thumb" src="' + esc(card.image) + '" alt="' + esc(card.word) + '" loading="lazy" />' +
+        (big ? "" : '<button class="thumb-del" title="Remove image from this card" data-imgdel="' + esc(card.id) + '">✕</button>') + "</div>"
+      : "";
+    var phon = card.phonetic ? '<div class="phon">' + esc(card.phonetic) + "</div>" : "";
+    var audioBtn = '<button class="audio-btn card-audio" title="Hear pronunciation" data-say-word="' + esc(card.word) + '">🔊</button>';
+    var tagRow = (card.tags && card.tags.length)
+      ? '<div class="card-tags">' + card.tags.map(function (t) { return '<span class="t">' + esc(t) + "</span>"; }).join("") + "</div>"
+      : "";
+    var front = '<div class="face front"><h3>' + esc(card.word) + "</h3>" + phon + audioBtn + "</div>";
+    var back = '<div class="face back"><div class="back-word">' + esc(card.word) + audioBtn + "</div>" +
+      thumb + '<div class="scroll">' + entryBodyHTML(card) + tagRow + "</div></div>";
+    if (big) {
+      return '<div class="flip cv-flip" data-id="' + esc(card.id) + '">' +
+        '<div class="flip-inner">' + front + back + '</div><span class="flip-tag">tap to flip</span></div>';
+    }
+    return '<div class="flip" data-id="' + esc(card.id) + '">' +
+      '<button class="card-del" title="Delete this card" data-del="' + esc(card.id) + '">✕</button>' +
+      '<div class="card-check" data-check="' + esc(card.id) + '"></div>' +
+      '<div class="flip-inner">' + front + back + '</div>' +
+      '<button class="card-view" data-viewcard="' + esc(card.id) + '">View card</button></div>';
+  }
+  function visibleCards() { return cards.filter(cardMatchesFilter); }
+  function updateSelectUI() {
+    var n = Object.keys(selectedIds).length;
+    selectCount.textContent = n + " selected";
+    deleteSelectedBtn.disabled = !n;
+    var list = visibleCards();
+    selectAllBtn.textContent = (list.length && list.every(function (c) { return selectedIds[c.id]; })) ? "Deselect all" : "Select all";
+  }
+  function applySelectionClasses() {
+    Array.prototype.forEach.call(grid.querySelectorAll(".flip"), function (f) {
+      f.classList.toggle("selected", !!selectedIds[f.getAttribute("data-id")]);
+    });
+  }
+  function setSelectMode(on) {
+    selectMode = on;
+    selectedIds = {};
+    grid.classList.toggle("selecting", on);
+    selectModeBtn.textContent = on ? "Cancel" : "Select";
+    selectAllBtn.style.display = on ? "inline-block" : "none";
+    deleteSelectedBtn.style.display = on ? "inline-block" : "none";
+    selectCount.style.display = on ? "inline-block" : "none";
+    flipAllBtn.style.display = on ? "none" : "inline-block";
+    clearAllBtn.style.display = on ? "none" : "inline-block";
+    applySelectionClasses();
+    updateSelectUI();
+  }
+  function toggleSelectCard(id, flipEl) {
+    if (selectedIds[id]) delete selectedIds[id]; else selectedIds[id] = true;
+    if (flipEl) flipEl.classList.toggle("selected", !!selectedIds[id]);
+    updateSelectUI();
+  }
+  function renderGrid() {
+    renderTagFilter();
+    var list = visibleCards();
+    grid.innerHTML = list.map(function (c) { return cardFaceHTML(c); }).join("");
+    emptyState.style.display = cards.length ? "none" : "block";
+    if (cards.length && !list.length) {
+      emptyState.style.display = "block";
+      emptyState.textContent = activeTag ? "No saved words tagged “" + activeTag + "”." : "No saved words match your filter.";
+    } else if (!cards.length) {
+      emptyState.innerHTML = "No flashcards yet. Add one from the <strong>Add Card</strong> tab.";
+    }
+    if (selectMode) { grid.classList.add("selecting"); applySelectionClasses(); updateSelectUI(); }
+  }
+  grid.addEventListener("click", function (e) {
+    var flipEl = e.target.closest(".flip");
+    if (selectMode) {
+      if (flipEl) toggleSelectCard(flipEl.getAttribute("data-id"), flipEl);
+      return;
+    }
+    var sw = e.target.closest("[data-say-word]");
+    if (sw) {
+      e.stopPropagation();
+      var fl = sw.closest(".flip");
+      var sc = fl && cards.find(function (x) { return x.id === fl.getAttribute("data-id"); });
+      speak(sw.getAttribute("data-say-word"), sc && sc.audio);
+      return;
+    }
+    var se = e.target.closest("[data-say]");
+    if (se) { e.stopPropagation(); speak(se.getAttribute("data-say")); return; }
+    var imgdel = e.target.closest("[data-imgdel]");
+    if (imgdel) {
+      e.stopPropagation();
+      var ic = cards.find(function (x) { return x.id === imgdel.getAttribute("data-imgdel"); });
+      if (ic) { ic.image = ""; ic.imageCredit = ""; saveCards(); renderGrid(); }
+      return;
+    }
+    var del = e.target.closest("[data-del]");
+    if (del) {
+      e.stopPropagation();
+      var c = cards.find(function (x) { return x.id === del.getAttribute("data-del"); });
+      if (!c) return;
+      confirmDialog("Delete this flashcard?", "“" + c.word + "” will be removed from My Cards. It stays in your History.", "Delete").then(function (ok) {
+        if (!ok) return;
+        cards = cards.filter(function (x) { return x.id !== c.id; });
+        saveCards(); renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro();
+      });
+      return;
+    }
+    var vc = e.target.closest("[data-viewcard]");
+    if (vc) { e.stopPropagation(); openCardView(vc.getAttribute("data-viewcard")); return; }
+    if (flipEl) flipEl.classList.toggle("flipped");
+  });
+  filterInput.addEventListener("input", function () { renderGrid(); if (selectMode) updateSelectUI(); });
+  flipAllBtn.addEventListener("click", function () {
+    var flips = grid.querySelectorAll(".flip");
+    var any = Array.prototype.some.call(flips, function (f) { return !f.classList.contains("flipped"); });
+    Array.prototype.forEach.call(flips, function (f) { f.classList.toggle("flipped", any); });
+  });
+  clearAllBtn.addEventListener("click", function () {
+    if (!cards.length) return;
+    confirmDialog("Delete ALL flashcards?", "This deletes all " + cards.length + " saved cards. This cannot be undone. (History is not affected.)", "Delete all").then(function (ok) {
+      if (!ok) return;
+      cards = []; saveCards(); renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro();
+    });
+  });
+  selectModeBtn.addEventListener("click", function () { setSelectMode(!selectMode); });
+  selectAllBtn.addEventListener("click", function () {
+    var list = visibleCards();
+    var allSelected = list.length && list.every(function (c) { return selectedIds[c.id]; });
+    selectedIds = {};
+    if (!allSelected) list.forEach(function (c) { selectedIds[c.id] = true; });
+    applySelectionClasses();
+    updateSelectUI();
+  });
+  deleteSelectedBtn.addEventListener("click", function () {
+    var ids = Object.keys(selectedIds);
+    if (!ids.length) return;
+    var words = cards.filter(function (c) { return selectedIds[c.id]; }).map(function (c) { return c.word; });
+    var preview = words.slice(0, 4).join(", ") + (words.length > 4 ? ", …" : "");
+    confirmDialog(
+      "Delete " + ids.length + " flashcard" + (ids.length === 1 ? "" : "s") + "?",
+      preview + ". This cannot be undone. (History is not affected.)",
+      "Delete"
+    ).then(function (ok) {
+      if (!ok) return;
+      cards = cards.filter(function (c) { return !selectedIds[c.id]; });
+      saveCards();
+      setSelectMode(false);
+      renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro();
+    });
+  });
+
+  var synInput = $("synInput"), synBtn = $("synBtn"), synStatus = $("synStatus"), synResult = $("synResult"), synCards = $("synCards");
+
+  function synSetStatus(msg, kind) { synStatus.textContent = msg || ""; synStatus.className = "status " + (msg ? "show " : "") + (kind || "info"); }
+
+  function renderSynCards() {
+    if (!synCards) return;
+    var words = cards.map(function (c) { return c.word; })
+      .filter(function (w, i, a) { return w && a.indexOf(w) === i; })
+      .sort();
+    if (!words.length) { synCards.innerHTML = ""; return; }
+    synCards.innerHTML =
+      '<label class="syn-cards-label" for="synCardPick">Check one from your cards</label>' +
+      '<select id="synCardPick" class="syn-card-pick">' +
+        '<option value="">Pick a saved word… (' + words.length + ')</option>' +
+        words.map(function (w) { return '<option value="' + esc(w) + '">' + esc(w) + "</option>"; }).join("") +
+      "</select>";
+    $("synCardPick").addEventListener("change", function () {
+      var w = this.value;
+      this.selectedIndex = 0;
+      if (w) { synInput.value = w; checkSyn(w); }
+    });
+  }
+
+  function fetchMeansLike(word) {
+    return fetchJSON("https://api.datamuse.com/words?max=14&ml=" + encodeURIComponent(word), 6000)
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (j) {
+        return (Array.isArray(j) ? j : []).map(function (x) { return (x.word || "").trim(); })
+          .filter(function (w) { return w && w.toLowerCase() !== word && !/[^a-zA-Z' -]/.test(w); })
+          .slice(0, 12);
+      })
+      .catch(function () { return []; });
+  }
+
+  function renderSyn(word, syn, ant, ex, isCorrection, typed, approx) {
+    synSetStatus(
+      isCorrection ? "Showing “" + word + "” (closest match to “" + (typed || word) + "”)."
+      : approx ? "No exact synonyms for “" + word + "” - showing the closest related words."
+      : "",
+      isCorrection ? "ok" : "info");
+    var chip = function (w, cls) { return '<button class="chip ' + (cls || "") + '" data-syn="' + esc(w) + '">' + esc(w) + "</button>"; };
+    var html = '<div class="syn-word">' + esc(word) + "</div>";
+    html += '<div class="syn-group"><h4>' + (approx ? "Related words" : "Synonyms") + "</h4>" +
+      (syn.length ? '<div class="chips">' + syn.map(function (w) { return chip(w); }).join("") + "</div>"
+                  : '<div class="syn-none">No synonyms found.</div>') + "</div>";
+    html += '<div class="syn-group"><h4>Antonyms</h4>' +
+      (ant.length ? '<div class="chips">' + ant.map(function (w) { return chip(w, "ant"); }).join("") + "</div>"
+                  : '<div class="syn-none">No antonyms found.</div>') + "</div>";
+    html += '<div class="syn-group"><h4>Example sentences</h4>';
+    if (ex.length) {
+      html += '<ul class="ex-list">' + ex.map(function (s) {
+        return "<li><span>" + esc(s) + '</span><button class="ex-say" data-say="' + esc(s) + '">🔊</button></li>';
+      }).join("") + "</ul>";
+    } else {
+      html += '<div class="syn-none">No example sentences found.</div>';
+    }
+    html += "</div>";
+    synResult.innerHTML = html;
+  }
+
+  function checkSyn(forceWord) {
+    var typed = (forceWord || synInput.value || "").trim().toLowerCase();
+    if (!typed) { synInput.focus(); return; }
+    if (/[^a-z'’ -]/.test(typed)) { synSetStatus("Enter a word (letters only).", "err"); return; }
+    synInput.value = typed;
+    synBtn.disabled = true;
+    synSetStatus("Checking “" + typed + "” …", "info");
+    synResult.innerHTML = "";
+    Promise.all([fetchSyn(typed, "syn"), fetchSyn(typed, "ant"), fetchExamples(typed)])
+      .then(function (res) {
+        var syn = res[0], ant = res[1], ex = res[2];
+        if (syn.length || ant.length) { renderSyn(typed, syn, ant, ex, false); return; }
+        if (/\s/.test(typed)) {
+          if (ex.length) renderSyn(typed, syn, ant, ex, false);
+          else synSetStatus("Nothing found for “" + typed + "”. Check the spelling.", "err");
+          return;
+        }
+        synSetStatus("No matches for “" + typed + "” - looking for the closest word …", "info");
+        return tryFallback(typed).then(function (entry) {
+          var target = redirectTarget(entry);
+          return (target && target !== typed && /^[a-z][a-z'’-]*$/.test(target)) ? target : null;
+        }, function (err) {
+          return (err && err.message === "notfound") ? suggestWord(typed) : null;
+        }).then(function (fix) {
+          if (fix && fix !== typed) {
+            return Promise.all([fetchSyn(fix, "syn"), fetchSyn(fix, "ant"), fetchExamples(fix)]).then(function (r2) {
+              if (r2[0].length || r2[1].length) { synInput.value = fix; renderSyn(fix, r2[0], r2[1], r2[2], true, typed); return "done"; }
+              return fetchMeansLike(fix).then(function (rel) {
+                if (rel.length) { synInput.value = fix; renderSyn(fix, rel, [], r2[2], true, typed, true); return "done"; }
+                return null;
+              });
+            });
+          }
+          return null;
+        }).then(function (done) {
+          if (done) return;
+          return fetchMeansLike(typed).then(function (rel) {
+            if (rel.length) renderSyn(typed, rel, ant, ex, false, typed, true);
+            else if (ex.length) renderSyn(typed, syn, ant, ex, false);
+            else synSetStatus("Nothing found for “" + typed + "”. Check the spelling.", "err");
+          });
+        });
+      })
+      .catch(function () { synSetStatus("Something went wrong. Try again.", "err"); })
+      .finally(function () { synBtn.disabled = false; });
+  }
+  synBtn.addEventListener("click", function () { checkSyn(); });
+  synInput.addEventListener("keydown", function (e) { if (e.key === "Enter") checkSyn(); });
+  synResult.addEventListener("click", function (e) {
+    var s = e.target.closest("[data-syn]");
+    if (s) { checkSyn(s.getAttribute("data-syn")); return; }
+    var say = e.target.closest("[data-say]");
+    if (say) speak(say.getAttribute("data-say"));
+  });
+
+  var DAY_MS = 86400000;
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function srsReviewable(c) { return !!firstDefinition(c); }
+
+  function srsSchedule(card, rating) {
+    var s = card.srs || { ease: 2.5, interval: 0, reps: 0, lapses: 0 };
+    var ease = s.ease || 2.5, interval = s.interval || 0, reps = s.reps || 0, lapses = s.lapses || 0;
+    var now = Date.now(), dueMs;
+    if (rating === "again") {
+      ease = Math.max(1.3, ease - 0.2); lapses++; reps = 0; interval = 0;
+      dueMs = now + 10 * 60000;
+    } else if (rating === "hard") {
+      ease = Math.max(1.3, ease - 0.15);
+      interval = reps === 0 ? 1 : Math.max(1, Math.round((interval || 1) * 1.2));
+      reps++; dueMs = now + interval * DAY_MS;
+    } else if (rating === "good") {
+      interval = reps === 0 ? 1 : reps === 1 ? 3 : Math.round((interval || 1) * ease);
+      reps++; dueMs = now + interval * DAY_MS;
+    } else {
+      ease += 0.15;
+      interval = reps === 0 ? 4 : Math.round((interval || 1) * ease * 1.3);
+      reps++; dueMs = now + interval * DAY_MS;
+    }
+    interval = Math.min(interval, 365);
+    card.srs = {
+      ease: Math.round(ease * 100) / 100, interval: interval, reps: reps, lapses: lapses,
+      due: new Date(dueMs).toISOString(), last: new Date(now).toISOString()
+    };
+    return card.srs;
+  }
+  function srsPreview(card, rating) {
+    var clone = { srs: card.srs ? JSON.parse(JSON.stringify(card.srs)) : null };
+    srsSchedule(clone, rating);
+    if (rating === "again") return "<10m";
+    var d = clone.srs.interval;
+    if (d <= 1) return "1d";
+    if (d < 30) return d + "d";
+    if (d < 365) return Math.round(d / 30) + "mo";
+    return (Math.round(d / 36.5) / 10) + "y";
+  }
+  function srsBuckets() {
+    var now = Date.now(), due = [], fresh = [];
+    cards.forEach(function (c) {
+      if (!srsReviewable(c)) return;
+      if (c.srs && c.srs.due) { if (Date.parse(c.srs.due) <= now) due.push(c); }
+      else fresh.push(c);
+    });
+    var introToday = (quiz.srs.introDay === todayStr()) ? (quiz.srs.introCount || 0) : 0;
+    var budget = Math.max(0, (quiz.srs.newPerDay || 0) - introToday);
+    fresh.sort(function (a, b) { return (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0); });
+    return { due: due, fresh: fresh.slice(0, budget), freshTotal: fresh.length };
+  }
+  function srsNoteIntro() {
+    var t = todayStr();
+    if (quiz.srs.introDay !== t) { quiz.srs.introDay = t; quiz.srs.introCount = 0; }
+    quiz.srs.introCount++;
+  }
+
+  var srsSession = null;
+  var srsIntroEl = $("srsIntro"), srsPlayEl = $("srsPlay"), srsDoneEl = $("srsDone");
+
+  function srsToIntro() {
+    srsSession = null;
+    srsPlayEl.style.display = "none"; srsDoneEl.style.display = "none"; srsIntroEl.style.display = "block";
+    renderSrsIntro();
+  }
+  function renderSrsIntro() {
+    if (!$("srsStats")) return;
+    var np = $("srsNewPerDay");
+    if (np && document.activeElement !== np) np.value = quiz.srs.newPerDay;
+    var b = srsBuckets();
+    var scheduled = cards.filter(function (c) { return srsReviewable(c) && c.srs && c.srs.reps; }).length;
+    $("srsStats").innerHTML = [
+      ["Due now", b.due.length], ["New today", b.fresh.length],
+      ["Learning", scheduled], ["Cards total", cards.filter(srsReviewable).length]
+    ].map(function (r) { return '<span class="qstat"><b>' + r[1] + "</b> " + r[0] + "</span>"; }).join("");
+    var total = b.due.length + b.fresh.length;
+    $("srsStartBtn").style.display = total > 0 ? "inline-block" : "none";
+    var empty = $("srsEmpty");
+    empty.style.display = total > 0 ? "none" : "block";
+    if (total === 0) {
+      empty.textContent = !cards.filter(srsReviewable).length
+        ? "Add some flashcards first, then come back to review them on a schedule."
+        : b.freshTotal > 0
+          ? "All caught up for today. " + b.freshTotal + " new card" + (b.freshTotal === 1 ? "" : "s") + " waiting - raise the daily limit below to pull some in now."
+          : "Nothing due right now. Come back later and your scheduled cards will be here.";
+    }
+  }
+  function startSrs() {
+    var b = srsBuckets();
+    var queue = shuffle(b.due).concat(b.fresh);
+    if (!queue.length) return;
+    var newIds = {};
+    b.fresh.forEach(function (c) { newIds[c.id] = 1; });
+    srsSession = { queue: queue, i: 0, revealed: false, reviewed: 0, again: 0, newIds: newIds };
+    srsIntroEl.style.display = "none"; srsDoneEl.style.display = "none"; srsPlayEl.style.display = "block";
+    srsShow();
+  }
+  function srsShow() {
+    var s = srsSession;
+    if (!s || s.i >= s.queue.length) return srsFinish();
+    var card = s.queue[s.i];
+    s.revealed = false;
+    var isNew = !(card.srs && card.srs.reps);
+    $("srsProgress").textContent = "Card " + (s.i + 1) + " of " + s.queue.length + (isNew ? "  ·  new" : "");
+    $("srsPhase").textContent = isNew ? "New word - recall or reveal" : "Recall the meaning";
+    var phon = card.phonetic ? '<span class="srs-phon">' + esc(card.phonetic) + "</span>" : "";
+    $("srsPrompt").innerHTML = esc(card.word) +
+      '<button class="audio-btn" title="Hear pronunciation" data-say-word="' + esc(card.word) + '">🔊</button>' + phon;
+    var ans = $("srsAnswer");
+    ans.innerHTML = entryBodyHTML(card);
+    ans.hidden = true;
+    $("srsRevealBtn").style.display = "inline-block";
+    $("srsGrades").hidden = true;
+  }
+  function srsReveal() {
+    var s = srsSession;
+    if (!s || s.revealed) return;
+    s.revealed = true;
+    $("srsAnswer").hidden = false;
+    $("srsRevealBtn").style.display = "none";
+    var card = s.queue[s.i];
+    $("srsIvAgain").textContent = srsPreview(card, "again");
+    $("srsIvHard").textContent = srsPreview(card, "hard");
+    $("srsIvGood").textContent = srsPreview(card, "good");
+    $("srsIvEasy").textContent = srsPreview(card, "easy");
+    $("srsGrades").hidden = false;
+  }
+  function srsGrade(rating) {
+    var s = srsSession;
+    if (!s || !s.revealed) return;
+    var card = s.queue[s.i];
+    srsSchedule(card, rating);
+    if (s.newIds[card.id]) { srsNoteIntro(); delete s.newIds[card.id]; }
+    s.reviewed++;
+    quiz.srs.reviews = (quiz.srs.reviews || 0) + 1;
+    saveCards(); saveQuiz();
+    if (rating === "again") { s.again++; s.queue.push(card); }
+    s.i++;
+    updateCounts();
+    srsShow();
+  }
+  function srsFinish() {
+    var s = srsSession; srsSession = null;
+    srsPlayEl.style.display = "none"; srsDoneEl.style.display = "block";
+    $("srsScore").textContent = (s ? s.reviewed : 0) + " review" + (s && s.reviewed === 1 ? "" : "s") + " done";
+    var b = srsBuckets();
+    var left = b.due.length + b.fresh.length;
+    $("srsDoneNote").textContent = left > 0
+      ? left + " more waiting - keep going or come back later."
+      : (s && s.again ? "You hit Again " + s.again + " time" + (s.again === 1 ? "" : "s") + " - those come back soon. " : "") + "Nothing else due. Nice work.";
+    updateCounts();
+    renderProfile();
+  }
+  $("srsStartBtn").addEventListener("click", startSrs);
+  $("srsRevealBtn").addEventListener("click", srsReveal);
+  $("srsAgainBtn").addEventListener("click", srsToIntro);
+  $("srsQuit").addEventListener("click", function () {
+    if (!srsSession || srsSession.reviewed === 0 || confirm("Quit this review? Cards you graded are saved.")) srsToIntro();
+  });
+  $("srsGrades").addEventListener("click", function (e) {
+    var g = e.target.closest("[data-rate]");
+    if (g) srsGrade(g.getAttribute("data-rate"));
+  });
+  $("srsPlay").addEventListener("click", function (e) {
+    var sw = e.target.closest("[data-say-word]");
+    if (sw) { e.stopPropagation(); speak(sw.getAttribute("data-say-word")); return; }
+    var se = e.target.closest("[data-say]");
+    if (se) { e.stopPropagation(); speak(se.getAttribute("data-say")); return; }
+  });
+  $("srsNewPerDay").addEventListener("change", function () {
+    var v = Math.max(0, Math.min(100, parseInt(this.value, 10) || 0));
+    this.value = v; quiz.srs.newPerDay = v; saveQuiz(); renderSrsIntro(); updateCounts();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!srsSession || $("view-srs").style.display === "none") return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (!srsSession.revealed && (e.key === " " || e.key === "Enter")) { e.preventDefault(); srsReveal(); return; }
+    if (srsSession.revealed && e.key >= "1" && e.key <= "4") {
+      srsGrade(["again", "hard", "good", "easy"][parseInt(e.key, 10) - 1]);
+    }
+  });
+
+  function tagEditorHTML(card) {
+    var tags = card.tags || [];
+    return '<div class="tag-editor" data-tagcard="' + esc(card.id) + '">' +
+      '<div class="tag-editor-label">Tags</div>' +
+      '<div class="tag-list">' +
+        tags.map(function (t) {
+          return '<span class="tag-chip">' + esc(t) +
+            '<button class="tag-x" data-tagdel="' + esc(t) + '" title="Remove tag" aria-label="Remove tag">×</button></span>';
+        }).join("") +
+        '<input class="tag-add" type="text" placeholder="add tag…" maxlength="24" autocomplete="off" autocapitalize="none" />' +
+      "</div></div>";
+  }
+  function normTag(raw) {
+    return String(raw || "").trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "").slice(0, 24);
+  }
+  function setCardTags(id, tags) {
+    var card = cards.find(function (c) { return c.id === id; });
+    if (!card) return;
+    var clean = [];
+    (tags || []).forEach(function (t) { t = normTag(t); if (t && clean.indexOf(t) === -1) clean.push(t); });
+    card.tags = clean.slice(0, 10);
+    saveCards();
+    renderGrid(); renderTagFilter();
+  }
+  var activeTag = "";
+  function cardMatchesFilter(c) {
+    if (activeTag && (c.tags || []).indexOf(activeTag) === -1) return false;
+    var q = (filterInput.value || "").trim().toLowerCase();
+    if (!q) return true;
+    return c.word.indexOf(q) !== -1 || (c.tags || []).some(function (t) { return t.indexOf(q) !== -1; });
+  }
+  function allTags() {
+    var s = {};
+    cards.forEach(function (c) { (c.tags || []).forEach(function (t) { s[t] = 1; }); });
+    return Object.keys(s).sort();
+  }
+  function renderTagFilter() {
+    var el = $("tagFilter"); if (!el) return;
+    var tags = allTags();
+    if (activeTag && tags.indexOf(activeTag) === -1) activeTag = "";
+    if (!tags.length) { el.innerHTML = ""; el.style.display = "none"; return; }
+    el.style.display = "flex";
+    el.innerHTML = '<button class="tag-pill' + (activeTag === "" ? " on" : "") + '" data-tag="">All</button>' +
+      tags.map(function (t) {
+        return '<button class="tag-pill' + (activeTag === t ? " on" : "") + '" data-tag="' + esc(t) + '">' + esc(t) + "</button>";
+      }).join("");
+  }
+  $("tagFilter").addEventListener("click", function (e) {
+    var p = e.target.closest("[data-tag]");
+    if (!p) return;
+    activeTag = p.getAttribute("data-tag");
+    renderGrid();
+  });
+
+  function csvCell(s) {
+    s = String(s == null ? "" : s);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function exportCsv() {
+    if (!cards.length) { setStatus("You have no cards to export yet.", "err"); return; }
+    var rows = [["word", "definitions", "examples", "tags", "phonetic", "source"]];
+    cards.forEach(function (c) {
+      rows.push([
+        c.word,
+        (c.meanings || []).map(function (m) { return (m.partOfSpeech ? m.partOfSpeech + ": " : "") + (m.definition || ""); }).join(" | "),
+        (c.examples || []).join(" | "),
+        (c.tags || []).join(" "),
+        c.phonetic || "", c.source || ""
+      ]);
+    });
+    var csv = rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "flashkey-cards-" + todayStr() + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+    setStatus("Exported " + cards.length + " card" + (cards.length === 1 ? "" : "s") + " to CSV.", "ok");
+  }
+  function parseWordList(text) {
+    text = String(text || "").trim();
+    var raw;
+    if (text.indexOf("\n") === -1 && text.indexOf(",") !== -1) {
+      raw = text.split(",");
+    } else {
+      raw = text.split(/\r?\n/).map(function (ln, i) {
+        var f = ln.split(",")[0].trim().replace(/^"|"$/g, "");
+        return (i === 0 && /^word$/i.test(f)) ? "" : f;
+      });
+    }
+    var out = [];
+    raw.forEach(function (w) {
+      w = w.trim().toLowerCase();
+      if (w && /^[a-z][a-z'’ -]{0,39}$/.test(w)) out.push(w);
+    });
+    return uniqStrings(out);
+  }
+  function openImportModal() {
+    $("importListMsg").textContent = "";
+    $("importOverlay").classList.add("show");
+    $("importOverlay").setAttribute("aria-hidden", "false");
+    setTimeout(function () { $("importListText").focus(); }, 30);
+  }
+  function closeImportModal() {
+    if (document.activeElement && $("importOverlay").contains(document.activeElement)) document.activeElement.blur();
+    $("importOverlay").classList.remove("show");
+    $("importOverlay").setAttribute("aria-hidden", "true");
+  }
+  function runImportList() {
+    var words = parseWordList($("importListText").value);
+    var tag = normTag($("importListTag").value);
+    var msg = $("importListMsg");
+    if (!words.length) { msg.textContent = "No valid words found. Letters only, one per line or comma-separated."; return; }
+    var fresh = words.filter(function (w) { return !hasCard(w); });
+    var already = words.length - fresh.length;
+    if (!fresh.length) { msg.textContent = "All " + words.length + " word" + (words.length === 1 ? " is" : "s are") + " already saved."; return; }
+    $("importListRun").disabled = true;
+    var added = 0, failed = 0, done = 0;
+    var queue = fresh.slice();
+    function tick() {
+      msg.textContent = "Looking up " + done + " / " + fresh.length + "…  (" + added + " added" + (failed ? ", " + failed + " not found" : "") + ")";
+    }
+    tick();
+    function next() {
+      if (!queue.length) return Promise.resolve();
+      var w = queue.shift();
+      return getDefinition(w)
+        .then(function (entry) {
+          if (!entry || !entry.meanings || !entry.meanings.length) { failed++; return; }
+          if (hasCard(entry.word)) return;
+          var card = {
+            id: uid(), word: entry.word, phonetic: entry.phonetic || "", audio: entry.audio || "",
+            meanings: entry.meanings, examples: entry.examples || [],
+            image: "", imageCredit: "", source: entry.source || "", tatoeba: !!entry.tatoeba,
+            tags: tag ? [tag] : [], createdAt: new Date().toISOString()
+          };
+          cards.unshift(card); added++; saveCards();
+        })
+        .catch(function () { failed++; })
+        .then(function () { done++; tick(); return next(); });
+    }
+    var lanes = [];
+    for (var i = 0; i < 2; i++) lanes.push(next());
+    Promise.all(lanes).then(function () {
+      $("importListRun").disabled = false;
+      msg.textContent = "Done. Added " + added + " card" + (added === 1 ? "" : "s") +
+        (already ? ", skipped " + already + " already saved" : "") +
+        (failed ? ", " + failed + " not found" : "") + ".";
+      renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro(); renderSynCards();
+      if (added) $("importListText").value = "";
+    });
+  }
+  $("exportCsvBtn").addEventListener("click", exportCsv);
+  $("importCsvBtn").addEventListener("click", openImportModal);
+  $("importClose").addEventListener("click", closeImportModal);
+  $("importListCancel").addEventListener("click", closeImportModal);
+  $("importOverlay").addEventListener("click", function (e) { if (e.target === $("importOverlay")) closeImportModal(); });
+  $("importListRun").addEventListener("click", runImportList);
+
+  var quizIntro = $("quizIntro"), quizPlay = $("quizPlay"), quizDone = $("quizDone"),
+      quizStatsEl = $("quizStats"), quizStartBtn = $("quizStartBtn"), quizLocked = $("quizLocked"),
+      quizProgress = $("quizProgress"), quizQType = $("quizQType"), quizQuestion = $("quizQuestion"),
+      quizOptions = $("quizOptions"), quizFeedback = $("quizFeedback"), quizNext = $("quizNext"),
+      quizQuit = $("quizQuit"), quizScore = $("quizScore"), quizReview = $("quizReview"), quizAgain = $("quizAgain");
+
+  var QN = 8;
+  var qSession = null;
+
+  function cardExamples(card) {
+    var re = wordRegex(card.word);
+    return (card.examples || []).filter(function (s) { return re.test(s); });
+  }
+  function eligibleCards() {
+    return cards.filter(function (c) { return firstDefinition(c); });
+  }
+
+  function refreshQuizIntro() {
+    var pool = eligibleCards();
+    var locked = pool.length < 4;
+    quizLocked.style.display = locked ? "block" : "none";
+    quizStartBtn.style.display = locked ? "none" : "inline-block";
+    var practised = Object.keys(quiz.stats).length;
+    var cleared = Object.keys(quiz.stats).filter(function (w) { return quiz.stats[w].everCleared; }).length;
+    var acc = quiz.totalAnswers ? Math.round(100 * quiz.totalCorrect / quiz.totalAnswers) : 0;
+    quizStatsEl.innerHTML = [
+      ["Saved words", cards.length],
+      ["Practised", practised],
+      ["Cleared", cleared],
+      ["Quizzes done", quiz.sessions],
+      ["Accuracy", (quiz.totalAnswers ? acc + "%" : "-")]
+    ].map(function (r) { return '<span class="qstat"><b>' + r[1] + "</b> " + r[0] + "</span>"; }).join("");
+  }
+
+  function pickQuizWords() {
+    var pool = eligibleCards();
+    var qc = quiz.quizCount;
+    var scored = pool.map(function (c) {
+      var s = quiz.stats[c.word] || { seen: 0, correct: 0, wrong: 0, snoozeUntil: 0, everCleared: false };
+      var snoozed = (s.snoozeUntil || 0) > qc;
+      var weight = 1 + (s.wrong || 0) * 4 + Math.max(0, (s.seen || 0) - (s.correct || 0)) + Math.random() * 2;
+      if (s.everCleared) weight -= 2;
+      if (snoozed) weight -= 100;
+      return { card: c, weight: weight, snoozed: snoozed };
+    });
+    var active = scored.filter(function (x) { return !x.snoozed; });
+    var use = active.length >= Math.min(4, pool.length) ? active : scored;
+    use.sort(function (a, b) { return b.weight - a.weight; });
+    return use.slice(0, Math.min(QN, use.length)).map(function (x) { return x.card; });
+  }
+
+  function makeQuestion(card) {
+    var others = cards.filter(function (c) { return c.word !== card.word; });
+    var def = firstDefinition(card);
+    var exs = cardExamples(card);
+    var types = ["word-to-def", "def-to-word"];
+    if (exs.length) { types.push("fill-blank"); types.push("usage-tf"); }
+    var type = types[Math.floor(Math.random() * types.length)];
+
+    if (type === "word-to-def") {
+      var wrongDefs = sample(others.map(firstDefinition).filter(function (d) { return d && d !== def; }), 3);
+      if (wrongDefs.length < 3) return makeQuestion2(card, "def-to-word");
+      var opts = shuffle([def].concat(wrongDefs));
+      return {
+        word: card.word, type: "Definition",
+        q: 'What does <span class="qword">' + esc(card.word) + "</span> mean?",
+        options: opts, answer: def
+      };
+    }
+    if (type === "def-to-word") {
+      var wrongWords = sample(others.map(function (c) { return c.word; }), 3);
+      if (wrongWords.length < 3) return makeQuestion2(card, "word-to-def");
+      var opts2 = shuffle([card.word].concat(wrongWords));
+      return {
+        word: card.word, type: "Definition",
+        q: "Which word means: <em>“" + esc(def) + "”</em>?",
+        options: opts2, answer: card.word
+      };
+    }
+    if (type === "fill-blank") {
+      var sent = exs[Math.floor(Math.random() * exs.length)];
+      var blanked = sent.replace(wholeWordRegex(card.word), "_____");
+      if (blanked === sent) return makeQuestion2(card, "word-to-def");
+      var ww = sample(others.map(function (c) { return c.word; }), 3);
+      if (ww.length < 3) return makeQuestion2(card, "word-to-def");
+      return {
+        word: card.word, type: "Word in a sentence",
+        q: "Fill the blank:<br><em>“" + esc(blanked) + "”</em>",
+        options: shuffle([card.word].concat(ww)), answer: card.word
+      };
+    }
+    var isReal = Math.random() < 0.5;
+    var sentence, correctAns;
+    if (isReal) {
+      sentence = exs[Math.floor(Math.random() * exs.length)];
+      correctAns = "Yes";
+    } else {
+      var donors = others.filter(function (c) { return cardExamples(c).length; });
+      if (!donors.length) { sentence = exs[Math.floor(Math.random() * exs.length)]; correctAns = "Yes"; }
+      else {
+        var donor = donors[Math.floor(Math.random() * donors.length)];
+        var ds = cardExamples(donor)[0];
+        sentence = ds.replace(wholeWordRegex(donor.word), card.word);
+        correctAns = "No";
+      }
+    }
+    return {
+      word: card.word, type: "Correct usage?",
+      q: 'Is this a natural, correct use of <span class="qword">' + esc(card.word) + "</span>?<br><em>“" + esc(sentence) + "”</em>",
+      options: ["Yes", "No"], answer: correctAns,
+      note: correctAns === "No" ? "That sentence was built from another word - it doesn’t fit here." : "Yes - that’s a real example sentence."
+    };
+  }
+  function makeQuestion2(card, type) {
+    var others = cards.filter(function (c) { return c.word !== card.word; });
+    var def = firstDefinition(card);
+    if (type === "word-to-def") {
+      var wrongDefs = sample(others.map(firstDefinition).filter(function (d) { return d && d !== def; }), 3);
+      while (wrongDefs.length < 3) wrongDefs.push("(no other definition available)");
+      return { word: card.word, type: "Definition", q: 'What does <span class="qword">' + esc(card.word) + "</span> mean?", options: shuffle([def].concat(wrongDefs)), answer: def };
+    }
+    var wrongWords = sample(others.map(function (c) { return c.word; }), 3);
+    while (wrongWords.length < 3) wrongWords.push("-");
+    return { word: card.word, type: "Definition", q: "Which word means: <em>“" + esc(def) + "”</em>?", options: shuffle([card.word].concat(wrongWords)), answer: card.word };
+  }
+
+  function startQuiz() {
+    var words = pickQuizWords();
+    if (words.length < 1) return;
+    qSession = {
+      questions: words.map(function (c) { return makeQuestion(c); }),
+      i: 0, correct: 0, results: []
+    };
+    quizIntro.style.display = "none";
+    quizDone.style.display = "none";
+    quizPlay.style.display = "block";
+    showQuestion();
+  }
+  function showQuestion() {
+    var s = qSession, q = s.questions[s.i];
+    quizProgress.textContent = "Question " + (s.i + 1) + " of " + s.questions.length;
+    quizQType.textContent = q.type;
+    quizQuestion.innerHTML = q.q;
+    quizFeedback.textContent = ""; quizFeedback.className = "quiz-feedback";
+    quizNext.style.display = "none";
+    quizOptions.innerHTML = q.options.map(function (o) {
+      return '<button class="quiz-opt" data-opt="' + esc(o) + '">' + esc(o) + "</button>";
+    }).join("");
+  }
+  quizOptions.addEventListener("click", function (e) {
+    var b = e.target.closest(".quiz-opt");
+    if (!b || !qSession) return;
+    var s = qSession, q = s.questions[s.i];
+    var chosen = b.getAttribute("data-opt");
+    var right = chosen === q.answer;
+    Array.prototype.forEach.call(quizOptions.children, function (el) {
+      el.disabled = true;
+      var v = el.getAttribute("data-opt");
+      if (v === q.answer) el.classList.add("correct");
+      else if (v === chosen) el.classList.add("wrong");
+    });
+    if (right) { s.correct++; quizFeedback.textContent = "Correct!"; quizFeedback.className = "quiz-feedback ok"; }
+    else {
+      quizFeedback.innerHTML = "Not quite - answer: <strong>" + esc(q.answer) + "</strong>" +
+        (q.note ? '<span class="fb-note">' + esc(q.note) + "</span>" : "");
+      quizFeedback.className = "quiz-feedback no";
+    }
+    recordAnswer(q.word, right);
+    s.results.push({ word: q.word, right: right });
+    quizNext.style.display = "inline-block";
+    quizNext.textContent = s.i + 1 >= s.questions.length ? "See results" : "Next";
+  });
+  quizNext.addEventListener("click", function () {
+    var s = qSession;
+    s.i++;
+    if (s.i >= s.questions.length) finishQuiz();
+    else showQuestion();
+  });
+  quizQuit.addEventListener("click", function () {
+    if (confirm("Quit this quiz? Progress on answered questions is kept.")) endToIntro();
+  });
+
+  function recordAnswer(word, right) {
+    var st = wstat(word);
+    st.seen++;
+    quiz.totalAnswers++;
+    if (right) {
+      st.correct++; st.streak++;
+      quiz.totalCorrect++; quiz.curStreak++;
+      if (quiz.curStreak > quiz.bestStreak) quiz.bestStreak = quiz.curStreak;
+      if (st.streak >= 3) { st.snoozeUntil = quiz.quizCount + 3; st.everCleared = true; }
+    } else {
+      st.wrong++; st.streak = 0; st.snoozeUntil = 0;
+      quiz.curStreak = 0;
+    }
+    saveQuiz();
+  }
+  function finishQuiz() {
+    var s = qSession;
+    quiz.quizCount++;
+    quiz.sessions++;
+    saveQuiz();
+    quizPlay.style.display = "none";
+    quizDone.style.display = "block";
+    var pct = Math.round(100 * s.correct / s.questions.length);
+    quizScore.textContent = s.correct + " / " + s.questions.length + "  (" + pct + "%)";
+    var byWord = {};
+    s.results.forEach(function (r) {
+      byWord[r.word] = byWord[r.word] || { r: 0, w: 0 };
+      if (r.right) byWord[r.word].r++; else byWord[r.word].w++;
+    });
+    var rows = Object.keys(byWord).map(function (w) {
+      var b = byWord[w], st = quiz.stats[w] || {};
+      var tag = st.everCleared && (st.snoozeUntil || 0) > quiz.quizCount ? " · cleared, resting" :
+        (b.w ? " · keep practising" : "");
+      return '<div class="quiz-review-row"><span class="rw">' + esc(w) + '</span>' +
+        '<span class="rs">' + b.r + " right / " + b.w + " wrong" + tag + "</span></div>";
+    }).join("");
+    quizReview.innerHTML = rows;
+    refreshQuizIntro();
+    renderProfile();
+  }
+  function endToIntro() {
+    qSession = null;
+    quizPlay.style.display = "none";
+    quizDone.style.display = "none";
+    quizIntro.style.display = "block";
+    refreshQuizIntro();
+  }
+  quizStartBtn.addEventListener("click", startQuiz);
+  quizAgain.addEventListener("click", function () { endToIntro(); startQuiz(); });
+
+  var profAvatar = $("profAvatar"), profName = $("profName"), profSince = $("profSince"),
+      profGrid = $("profGrid"), profRename = $("profRename"), profRenameBtn = $("profRenameBtn"),
+      profWipe = $("profWipe"), refreshCardsBtn = $("refreshCardsBtn"), refreshCardsMsg = $("refreshCardsMsg");
+
+  function renderProfile() {
+    profAvatar.textContent = (me.name || "?").slice(0, 1).toUpperCase();
+    profName.textContent = me.name;
+    profSince.textContent = "Member since " + fmtDate(me.createdAt);
+    var practised = Object.keys(quiz.stats).length;
+    var cleared = Object.keys(quiz.stats).filter(function (w) { return quiz.stats[w].everCleared; }).length;
+    var acc = quiz.totalAnswers ? Math.round(100 * quiz.totalCorrect / quiz.totalAnswers) : 0;
+    var srsB = srsBuckets();
+    var stats = [
+      ["Words saved", cards.length, false],
+      ["Due for review", srsB.due.length + srsB.fresh.length, true],
+      ["Words cleared in quizzes", cleared, true],
+      ["Words practised", practised, false],
+      ["Quizzes completed", quiz.sessions, false],
+      ["Questions answered", quiz.totalAnswers, false],
+      ["Answer accuracy", quiz.totalAnswers ? acc + "%" : "-", false],
+      ["Best answer streak", quiz.bestStreak, false],
+      ["Words in history", history.length, false]
+    ];
+    profGrid.innerHTML = stats.map(function (s) {
+      return '<div class="prof-stat' + (s[2] ? " hl" : "") + '"><div class="n">' + esc(String(s[1])) + '</div><div class="l">' + esc(s[0]) + "</div></div>";
+    }).join("");
+  }
+  profRenameBtn.addEventListener("click", function () {
+    var n = (profRename.value || "").trim();
+    if (!n) return;
+    if (getUsers().some(function (u) { return u.id !== me.id && u.name.toLowerCase() === n.toLowerCase(); })) {
+      alert("Another account on this browser already uses that name."); return;
+    }
+    var us = getUsers().map(function (u) { return u.id === me.id ? Object.assign({}, u, { name: n }) : u; });
+    setUsers(us); me.name = n;
+    profRename.value = "";
+    $("whoName").textContent = n;
+    renderProfile();
+  });
+  refreshCardsBtn.addEventListener("click", function () {
+    if (!cards.length) { refreshCardsMsg.textContent = "You have no cards yet."; return; }
+    var list = cards.slice(), i = 0, updated = 0, failed = 0;
+    refreshCardsBtn.disabled = true;
+    function stableKey(m) { return JSON.stringify((m || []).map(function (x) { return [x.partOfSpeech, x.definition]; })); }
+    function step() {
+      if (i >= list.length) {
+        refreshCardsBtn.disabled = false;
+        refreshCardsMsg.textContent = "Done. Updated " + updated + " of " + list.length + " card" + (list.length === 1 ? "" : "s") +
+          (failed ? " (" + failed + " couldn't be looked up)." : ".");
+        saveCards(); renderGrid(); refreshQuizIntro();
+        return;
+      }
+      var c = list[i++];
+      refreshCardsMsg.textContent = "Checking " + i + " / " + list.length + " (" + c.word + ")…";
+      getDefinition(c.word).then(function (entry) {
+        if (!entry || !entry.meanings || !entry.meanings.length) { failed++; return; }
+        if (stableKey(entry.meanings) === stableKey(c.meanings) && (entry.examples || []).join("|") === (c.examples || []).join("|")) return;
+        var fresh = {
+          id: c.id, word: c.word, createdAt: c.createdAt,
+          image: c.image || "", imageCredit: c.imageCredit || "",
+          phonetic: entry.phonetic || c.phonetic || "", audio: entry.audio || c.audio || "",
+          meanings: entry.meanings, examples: entry.examples || [], source: entry.source || c.source || "",
+          tags: c.tags || []
+        };
+        if (c.srs) fresh.srs = c.srs;
+        if (entry.inflectionOf) fresh.inflectionOf = entry.inflectionOf;
+        cards = cards.map(function (x) { return x.id === c.id ? fresh : x; });
+        updated++;
+      }).catch(function () { failed++; }).then(step);
+    }
+    step();
+  });
+  profWipe.addEventListener("click", function () {
+    if (!confirm('Erase ALL data for "' + me.name + '" - flashcards, history and quiz progress? This cannot be undone.')) return;
+    if (!confirm("Really erase everything? Last chance.")) return;
+    cards = []; history = []; quiz = normalizeQuiz(null);
+    saveCards(); saveHist(); saveQuiz();
+    renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro(); renderProfile();
+    alert("Done - your account is now empty.");
+  });
+
+  function updateCounts() {
+    cardCount.textContent = cards.length;
+    histCount.textContent = history.length;
+    var srsBadge = $("srsDue");
+    if (srsBadge) {
+      var b = srsBuckets();
+      var n = b.due.length + b.fresh.length;
+      srsBadge.textContent = n;
+      srsBadge.style.display = n ? "" : "none";
+    }
+  }
+  var VIEWS = ["add", "review", "srs", "quiz", "syn", "profile", "history"];
+  var tabs = document.querySelectorAll(".tab");
+  Array.prototype.forEach.call(tabs, function (t) {
+    t.addEventListener("click", function () {
+      Array.prototype.forEach.call(tabs, function (x) { x.classList.remove("active"); });
+      t.classList.add("active");
+      var view = t.getAttribute("data-view");
+      VIEWS.forEach(function (v) { $("view-" + v).style.display = v === view ? "block" : "none"; });
+      if (view !== "review" && selectMode) setSelectMode(false);
+      if (view === "review") renderGrid();
+      if (view === "srs" && !srsSession) srsToIntro();
+      if (view === "history") renderHistory();
+      if (view === "quiz") { if (!qSession) endToIntro(); }
+      if (view === "profile") renderProfile();
+      if (view === "syn") renderSynCards();
+    });
+  });
+
+  $("whoName").textContent = me.name;
+  $("logoutBtn").addEventListener("click", function () {
+    lsDel(SESSION_KEY);
+    location.reload();
+  });
+
+  app.style.display = "block";
+  authGate.style.display = "none";
+
+  if (location.protocol === "file:") {
+    var fw = $("fileWarn");
+    if (fw) {
+      var here = location.pathname.replace(/\/[^/]*$/, "") || ".";
+      fw.querySelector("code").textContent = "cd " + decodeURIComponent(here) + "\npython3 -m http.server 8777";
+      fw.style.display = "block";
+    }
+  }
+  saveCards(); saveHist();
+  updateCounts();
+  renderGrid();
+  renderHistory();
+  refreshQuizIntro();
+  renderProfile();
+})();
+</script>
+<script>
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

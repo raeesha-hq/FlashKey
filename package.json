@@ -1,0 +1,16 @@
+{
+  "name": "flashkey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FlashKey: English learning app (flashcards, quiz, writing & speaking feedback) with real accounts, a libSQL/Turso database, and optional AI feedback via Gemini.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.15"
+  }
+}

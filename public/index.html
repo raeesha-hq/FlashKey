@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FlashKey: English Vocabulary Flashcards</title>
+<meta name="description" content="Learn English vocabulary with dictionary-backed flashcards and spaced review." />
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0c0a14" />
+<link rel="icon" type="image/png" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FlashKey" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0c0a14;
+    --surface: rgba(255, 255, 255, 0.045);
+    --surface-solid: #17141f;
+    --surface-2: rgba(255, 255, 255, 0.08);
+    --text: #f3f0fb;
+    --text-dim: #a49fbe;
+    --border: rgba(255, 255, 255, 0.1);
+    --accent: #c07cff;
+    --accent-soft: rgba(192, 124, 255, 0.16);
+    --danger: #ff7597;
+    --ok: #57e0a8;
+    --grad: linear-gradient(120deg, #a855f7 0%, #ec4899 48%, #fb923c 100%);
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    --radius: 20px;
+    --font-display: "Fredoka", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --glow-a: rgba(168, 85, 247, 0.38);
+    --glow-b: rgba(236, 72, 153, 0.32);
+    --glow-c: rgba(251, 146, 60, 0.18);
+    --code-bg: rgba(0, 0, 0, 0.3);
+  }
+  /* day/light theme */
+  :root[data-theme="light"] {
+    --bg: #f7f4fb;
+    --surface: #ffffff;
+    --surface-solid: #ffffff;
+    --surface-2: #efe9f7;
+    --text: #241b33;
+    --text-dim: #6d6480;
+    --border: rgba(36, 27, 51, 0.12);
+    --accent: #9333ea;
+    --accent-soft: rgba(147, 51, 234, 0.1);
+    --danger: #d81b60;
+    --ok: #0d9668;
+    --shadow: 0 10px 30px rgba(36, 27, 51, 0.1);
+    --glow-a: rgba(168, 85, 247, 0.16);
+    --glow-b: rgba(236, 72, 153, 0.14);
+    --glow-c: rgba(251, 146, 60, 0.12);
+    --code-bg: rgba(36, 27, 51, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20% -10% auto -10%;
+    height: 80vh;
+    background:
+      radial-gradient(42% 55% at 18% 20%, var(--glow-a), transparent 70%),
+      radial-gradient(38% 50% at 82% 10%, var(--glow-b), transparent 70%),
+      radial-gradient(45% 60% at 55% 75%, var(--glow-c), transparent 70%);
+    filter: blur(30px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  header, main, footer { position: relative; }
+  main { z-index: 1; }
+
+  header {
+    z-index: 50;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.01em;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .theme-toggle {
+    appearance: none; width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color 0.15s;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+
+  .acct { position: relative; }
+  .avatar {
+    appearance: none; width: 40px; height: 40px; border-radius: 50%;
+    border: none; cursor: pointer; color: #fff;
+    font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+    background: var(--grad); box-shadow: 0 4px 14px rgba(236, 72, 153, 0.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar:hover { transform: translateY(-1px); }
+  .acct-menu {
+    position: absolute; top: calc(100% + 10px); right: 0; z-index: 40;
+    background: var(--surface-solid); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow); padding: 6px; min-width: 200px;
+    display: none; flex-direction: column; gap: 2px;
+  }
+  .acct-menu.open { display: flex; }
+  .acct-who { padding: 8px 12px 6px; font-size: 0.8rem; color: var(--text-dim); border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+  .acct-who b { color: var(--text); font-family: var(--font-display); }
+  .acct-item {
+    appearance: none; text-align: left; background: none; border: none; cursor: pointer;
+    color: var(--text); font-family: var(--font-body); font-size: 0.92rem;
+    padding: 9px 12px; border-radius: 9px;
+  }
+  .acct-item:hover { background: var(--surface-2); }
+  .acct-item.danger { color: var(--danger); }
+
+  main { max-width: 960px; margin: 0 auto; padding: 12px 20px 60px; }
+
+  .nav { position: relative; margin-bottom: 22px; z-index: 30; }
+  .nav-btn {
+    appearance: none; display: inline-flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    font-family: var(--font-display); font-weight: 500; font-size: 0.95rem;
+    padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .nav-btn:hover { border-color: var(--accent); }
+  .nav-ico { color: var(--text-dim); }
+  .nav-chev { color: var(--text-dim); font-size: 0.75rem; transition: transform 0.15s; }
+  .nav.open .nav-chev { transform: rotate(180deg); }
+  .nav-menu {
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 31;
+    background: var(--surface-solid); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: var(--shadow); padding: 6px; min-width: 230px;
+    display: none; flex-direction: column; gap: 2px;
+  }
+  .nav-menu.open { display: flex; }
+  .nav-item {
+    appearance: none; text-align: left; background: none; border: none; cursor: pointer;
+    color: var(--text-dim); font-family: var(--font-body); font-size: 0.95rem;
+    padding: 10px 14px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--text); }
+  .nav-item.active { color: #fff; background: var(--grad); }
+  .nav-item .count {
+    display: inline-block; border-radius: 999px; padding: 0 8px;
+    font-size: 0.76rem; background: rgba(255, 255, 255, 0.18); color: currentColor;
+  }
+  .nav-item:not(.active) .count { background: var(--accent-soft); color: var(--accent); }
+
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="text"], input[type="password"], input[type="email"] {
+    flex: 1;
+    min-width: 200px;
+    padding: 15px 18px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input::placeholder { color: var(--text-dim); font-weight: 400; }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+  button.primary {
+    appearance: none;
+    background: var(--grad);
+    color: #fff;
+    border: none;
+    padding: 15px 26px;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(236, 72, 153, 0.3);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  button.primary:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(236, 72, 153, 0.42); }
+  button.primary:active { transform: translateY(0); }
+  button.primary:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
+
+  .hint { color: var(--text-dim); font-size: 0.85rem; margin-top: 12px; }
+
+  .status {
+    margin-top: 18px;
+    padding: 13px 18px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: none;
+    border: 1px solid var(--border);
+  }
+  .status.show { display: block; }
+  .status.err { background: rgba(255, 117, 151, 0.12); color: var(--danger); border-color: rgba(255, 117, 151, 0.3); }
+  .status.info { background: var(--surface); color: var(--text-dim); }
+  .status.ok { background: rgba(87, 224, 168, 0.12); color: var(--ok); border-color: rgba(87, 224, 168, 0.28); }
+
+  /* auth gate */
+  .auth-gate {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: var(--bg);
+  }
+  .auth-gate::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(50% 50% at 20% 20%, var(--glow-a), transparent 70%),
+      radial-gradient(45% 45% at 85% 15%, var(--glow-b), transparent 70%);
+    filter: blur(40px);
+  }
+  .auth-box {
+    position: relative;
+    width: 100%; max-width: 400px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 30px 26px;
+  }
+  .auth-box h2 {
+    font-family: var(--font-display); font-weight: 600; margin: 0 0 4px;
+    font-size: 1.7rem;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .auth-box p { color: var(--text-dim); font-size: 0.88rem; margin: 0 0 20px; }
+  .auth-box p code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+  .auth-form { display: flex; flex-direction: column; gap: 10px; }
+  .auth-form input { min-width: 0; width: 100%; }
+  .auth-divider { text-align: center; color: var(--text-dim); font-size: 0.78rem; margin: 16px 0; text-transform: uppercase; letter-spacing: 0.08em; }
+  .auth-err { color: var(--danger); font-size: 0.85rem; font-weight: 700; min-height: 1em; margin-top: 4px; }
+  .auth-back { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.85rem; font-family: var(--font-body); padding: 0; margin-top: 6px; }
+
+  /* review modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(6, 4, 12, 0.72);
+    backdrop-filter: blur(4px);
+    display: none; align-items: flex-start; justify-content: center;
+    padding: 5vh 16px; z-index: 50;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(192, 124, 255, 0.12);
+    width: 100%; max-width: 560px; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+    animation: modal-in 0.16s ease-out;
+  }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .modal-close {
+    position: absolute; top: 12px; right: 12px;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+    font-size: 1rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; z-index: 2;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-scroll { overflow-y: auto; }
+
+  .mv-head {
+    padding: 20px 56px 16px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .mv-head h2 {
+    margin: 0;
+    font-family: var(--font-display); font-weight: 600; font-size: 1.8rem;
+    letter-spacing: -0.01em; text-transform: lowercase;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .phon { color: var(--text-dim); font-size: 1.05rem; font-style: italic; }
+  .src-tag {
+    font-size: 0.7rem; color: var(--text-dim);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .audio-btn {
+    appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mv-body { padding: 18px 22px 22px; display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 560px) { .mv-body.has-img { grid-template-columns: 1fr 200px; } }
+  .pos-tag {
+    display: inline-block; font-style: italic; color: var(--accent);
+    font-size: 0.85rem; font-weight: 600; margin-right: 6px;
+  }
+  .defs { margin-bottom: 14px; }
+  .def-row { margin-bottom: 6px; }
+  .ex-head {
+    font-family: var(--font-display); font-weight: 600; font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin: 12px 0 6px;
+  }
+  .ex-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .ex-list li { display: flex; align-items: flex-start; gap: 6px; font-style: italic; color: var(--text); }
+  .ex-list li::before { content: "“"; color: var(--text-dim); font-style: normal; flex-shrink: 0; }
+  .ex-list li span { flex: 1; }
+  .ex-say {
+    appearance: none; border: 1px solid var(--border); background: transparent; color: var(--text-dim);
+    border-radius: 6px; font-size: 0.72rem; line-height: 1; padding: 4px 6px; cursor: pointer; flex-shrink: 0;
+  }
+  .ex-say:hover { color: var(--text); border-color: var(--accent); }
+  .ex-none { color: var(--text-dim); font-style: italic; font-size: 0.86rem; }
+  .word-img {
+    width: 100%; height: 170px; object-fit: cover;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
+  }
+  .img-credit { font-size: 0.72rem; color: var(--text-dim); margin-top: 4px; word-break: break-word; }
+
+  .mv-actions {
+    padding: 14px 22px 20px; display: flex; gap: 10px;
+    border-top: 1px solid var(--border); flex-wrap: wrap;
+  }
+  button.ghost {
+    appearance: none; background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); padding: 12px 20px;
+    font-family: var(--font-display); font-weight: 500; border-radius: 14px; cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  button.ghost:hover { border-color: var(--accent); }
+  button.ghost.danger { color: var(--danger); }
+  button.ghost.danger:hover { border-color: var(--danger); }
+
+  /* saved cards grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 18px; }
+  .flip { position: relative; perspective: 1400px; height: 300px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+  .flip.flipped .flip-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: var(--surface-solid); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 18px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .face.front {
+    align-items: center; justify-content: center; text-align: center; gap: 8px;
+    background: radial-gradient(80% 60% at 50% 0%, rgba(192, 124, 255, 0.16), transparent 70%), var(--surface-solid);
+  }
+  .face.front h3 {
+    margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem;
+    letter-spacing: -0.01em; text-transform: lowercase;
+  }
+  .face.front .phon { font-size: 0.95rem; font-style: italic; }
+  .face.back { transform: rotateY(180deg); align-items: stretch; text-align: left; }
+  .face.back .back-word {
+    font-family: var(--font-display); font-weight: 600; margin-bottom: 8px;
+    text-transform: lowercase; display: flex; align-items: center; gap: 8px;
+  }
+  .thumb-wrap { position: relative; flex-shrink: 0; margin-bottom: 8px; }
+  .face.back .thumb {
+    width: 100%; height: 78px; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border);
+  }
+  .thumb-del {
+    position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+    border: none; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.7rem; line-height: 1; cursor: pointer; z-index: 5;
+  }
+  .thumb-del:hover { background: var(--danger); }
+  .face.back .scroll { flex: 1; overflow-y: auto; font-size: 0.85rem; padding-right: 4px; padding-bottom: 22px; }
+  .flip.flipped .flip-tag { display: none; }
+  .face.back .ex-head { font-size: 0.72rem; margin: 8px 0 5px; }
+  .face.back .ex-list { gap: 5px; }
+  .card-audio { width: 30px; height: 30px; font-size: 0.9rem; flex-shrink: 0; }
+  .card-del {
+    position: absolute; top: 8px; right: 8px; z-index: 20; width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-dim);
+    cursor: pointer; font-size: 0.85rem; line-height: 1;
+  }
+  .card-del:hover { color: var(--danger); border-color: var(--danger); }
+  .flip-tag {
+    position: absolute; bottom: 8px; right: 10px; font-size: 0.68rem; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface-solid);
+    padding: 2px 6px; border-radius: 6px; pointer-events: none;
+  }
+  .card-view {
+    position: absolute; bottom: 8px; right: 10px; z-index: 20;
+    appearance: none; border: 1px solid var(--border); background: var(--surface-solid);
+    color: var(--text-dim); font-family: var(--font-body); cursor: pointer;
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .card-view:hover { color: var(--accent); border-color: var(--accent); }
+  .grid.selecting .card-view { display: none; }
+  /* card view (zoom) modal */
+  #cardViewOverlay { align-items: center; padding: 24px 16px; }
+  .cardview-modal {
+    background: none; border: none; box-shadow: none; max-width: 400px;
+    width: min(400px, 88vw); max-height: none; overflow: visible;
+  }
+  .cardview-modal .modal-close { top: -8px; right: -8px; background: var(--surface-solid); }
+  #cardViewInner .flip { height: 440px; cursor: pointer; }
+  #cardViewInner .face { padding: 22px; }
+  #cardViewInner .face.front h3 { font-size: 2rem; }
+  #cardViewInner .face.back .back-word { font-size: 1.15rem; }
+  #cardViewInner .face.back .scroll { font-size: 0.92rem; }
+  #cardViewInner .face.back .thumb { height: 110px; }
+  #cardViewInner .flip-tag { pointer-events: none; }
+  /* select mode */
+  .card-check {
+    position: absolute; top: 8px; left: 8px; z-index: 21; width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45); background: rgba(10, 8, 16, 0.55);
+    display: none; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem; font-weight: 700;
+  }
+  .grid.selecting .card-check { display: flex; }
+  .grid.selecting .card-del { display: none; }
+  .flip.selected .card-check { background: var(--grad); border-color: transparent; }
+  .flip.selected .card-check::after { content: "✓"; }
+  .flip.selected .face { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .select-count { color: var(--text-dim); font-size: 0.85rem; }
+
+  /* confirm modal */
+  .confirm-modal { max-width: 380px; }
+  .confirm-modal .mv-head { padding: 20px 56px 14px 22px; border-bottom: none; }
+  .confirm-modal .mv-head h2 { font-size: 1.25rem; }
+  .confirm-body { padding: 0 22px 20px; color: var(--text-dim); font-size: 0.9rem; line-height: 1.5; }
+
+  /* history list */
+  .hist { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .hist-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+  }
+  .hist-row:hover { border-color: var(--accent); }
+  .hist-main { flex: 1; min-width: 0; }
+  .hist-word { font-family: var(--font-display); font-weight: 600; text-transform: lowercase; }
+  .hist-snippet { color: var(--text-dim); font-size: 0.85rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .hist-badge {
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 2px 8px; border-radius: 999px; background: rgba(87, 224, 168, 0.14); color: var(--ok);
+  }
+  .hist-date { font-size: 0.78rem; color: var(--text-dim); }
+  .hist-del {
+    appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.8rem; line-height: 1;
+  }
+  .hist-del:hover { color: var(--danger); }
+
+  .empty { text-align: center; color: var(--text-dim); padding: 60px 20px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0 14px; }
+  .toolbar input[type="text"] { min-width: 160px; }
+  .spacer { flex: 1; }
+  .section-lead { color: var(--text-dim); font-size: 0.92rem; max-width: 62ch; margin: 4px 0 18px; }
+
+  /* quiz */
+  .quiz-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .qstat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 12px; font-size: 0.82rem; color: var(--text-dim);
+  }
+  .qstat b { color: var(--text); font-family: var(--font-display); }
+  .quiz-progress { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700; }
+  .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .quiz-qtype { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+  .quiz-question { font-size: 1.15rem; margin-bottom: 18px; line-height: 1.5; }
+  .quiz-question .qword { font-family: var(--font-display); font-weight: 600; text-transform: lowercase; }
+  .quiz-question .blank { color: var(--accent); font-weight: 700; letter-spacing: 1px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-opt {
+    appearance: none; text-align: left; width: 100%;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 13px 16px; font-size: 0.95rem; font-family: var(--font-body);
+    cursor: pointer; transition: border-color 0.12s;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); }
+  .quiz-opt:disabled { cursor: default; opacity: 0.95; }
+  .quiz-opt.correct { border-color: var(--ok); background: rgba(87, 224, 168, 0.14); color: var(--ok); }
+  .quiz-opt.wrong { border-color: var(--danger); background: rgba(255, 117, 151, 0.12); color: var(--danger); }
+  .quiz-feedback { margin-top: 14px; font-size: 0.9rem; font-weight: 700; min-height: 1.2em; }
+  .quiz-feedback.ok { color: var(--ok); }
+  .quiz-feedback.no { color: var(--danger); }
+  .quiz-feedback .fb-note { display: block; color: var(--text-dim); font-weight: 400; margin-top: 4px; font-style: italic; }
+  .quiz-score { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; margin-bottom: 14px; }
+  .quiz-review-row { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.9rem; }
+  .quiz-review-row .rw { font-family: var(--font-display); font-weight: 600; text-transform: lowercase; min-width: 120px; }
+  .quiz-review-row .rs { color: var(--text-dim); }
+  #quizNext, #quizAgain, #quizStartBtn { margin-top: 18px; }
+
+  /* spaced review */
+  .srs-prompt {
+    font-family: var(--font-display); font-weight: 600; font-size: 2rem;
+    text-transform: lowercase; text-align: center; padding: 22px 0 18px; line-height: 1.2;
+  }
+  .srs-prompt .srs-phon { display: block; font-size: 0.9rem; font-weight: 400; color: var(--text-dim); text-transform: none; margin-top: 6px; }
+  .srs-prompt .audio-btn { vertical-align: middle; margin-left: 8px; }
+  .srs-answer { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 4px; }
+  .srs-grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .srs-grade {
+    appearance: none; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-family: var(--font-display); font-weight: 600;
+    font-size: 0.95rem; cursor: pointer; display: flex; flex-direction: column; gap: 3px; align-items: center;
+    transition: border-color 0.12s, color 0.12s;
+  }
+  .srs-grade small { font-weight: 400; font-size: 0.7rem; color: var(--text-dim); }
+  .srs-grade.again:hover { border-color: var(--danger); color: var(--danger); }
+  .srs-grade.hard:hover { border-color: var(--text-dim); }
+  .srs-grade.good:hover, .srs-grade.easy:hover { border-color: var(--accent); color: var(--accent); }
+  .srs-setting { margin-top: 20px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-dim); }
+  .srs-setting input {
+    width: 72px; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 8px 10px; font-family: var(--font-body);
+  }
+  #srsRevealBtn, #srsAgainBtn, #srsStartBtn { margin-top: 16px; }
+  @media (max-width: 560px) { .srs-grades { grid-template-columns: repeat(2, 1fr); } }
+
+  /* tags + tools row */
+  .tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -4px 0 14px; }
+  .tag-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-pill {
+    appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+    border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; cursor: pointer; font-family: var(--font-body);
+  }
+  .tag-pill:hover { border-color: var(--accent); }
+  .tag-pill.on { background: var(--grad); color: #fff; border-color: transparent; }
+  .tag-editor { margin-top: 14px; }
+  .tag-editor-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 700; margin-bottom: 6px; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tag-chip {
+    display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px 4px 3px 12px; font-size: 0.8rem;
+  }
+  .tag-x { appearance: none; border: none; background: none; color: var(--text-dim); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 5px; }
+  .tag-x:hover { color: var(--danger); }
+  .tag-add {
+    width: 120px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-family: var(--font-body);
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .card-tags .t { font-size: 0.68rem; color: var(--text-dim); background: var(--surface-2); border-radius: 999px; padding: 2px 8px; }
+
+  /* synonyms */
+  .syn-word { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; text-transform: lowercase; margin: 18px 0 4px; }
+  .syn-group { margin: 16px 0; }
+  .syn-group h4 {
+    margin: 0 0 8px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-dim); font-family: var(--font-display); font-weight: 600;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 0.9rem; cursor: pointer; font-family: var(--font-body);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.ant:hover { border-color: var(--danger); color: var(--danger); }
+  .syn-none { color: var(--text-dim); font-style: italic; font-size: 0.9rem; }
+  .syn-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+  .syn-cards:empty { display: none; }
+  .syn-cards-label { color: var(--text-dim); font-size: 0.82rem; }
+  .syn-card-pick {
+    appearance: none; -webkit-appearance: none;
+    border: 1px solid var(--border); background-color: var(--surface-2); color: var(--text);
+    border-radius: 999px; padding: 6px 32px 6px 14px; font-size: 0.85rem; cursor: pointer;
+    font-family: var(--font-body); max-width: 220px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath fill='none' stroke='%23a49fbe' stroke-width='1.6' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  .syn-card-pick:hover { border-color: var(--accent); }
+  .syn-card-pick option { background: var(--surface-solid); color: var(--text); }
+
+  /* profile */
+  .prof-head { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  .prof-avatar {
+    width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 600; font-size: 1.7rem; color: #fff; background: var(--grad);
+  }
+  .prof-name-row { display: flex; align-items: center; gap: 10px; }
+  .prof-name { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; }
+  .prof-since { color: var(--text-dim); font-size: 0.85rem; }
+  .prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+  .prof-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .prof-stat .n { font-family: var(--font-display); font-weight: 600; font-size: 1.8rem; }
+  .prof-stat .l { color: var(--text-dim); font-size: 0.82rem; }
+  .prof-stat.hl { border-color: var(--accent); background: var(--accent-soft); }
+  .prof-edit { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .prof-edit input { min-width: 180px; }
+  .prof-danger { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* speak / write / practice */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .big-timer { font-family: var(--font-display); font-weight: 600; font-size: 2.4rem; letter-spacing: 0.02em; }
+  .big-timer.warn { color: var(--danger); }
+  textarea {
+    width: 100%; min-height: 120px; resize: vertical;
+    padding: 14px 16px; font-family: var(--font-body); font-size: 0.98rem; line-height: 1.6;
+    background: var(--surface-solid); color: var(--text); border: 1px solid var(--border);
+    border-radius: 14px; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .muted { color: var(--text-dim); font-size: 0.85rem; }
+  .prompt-box {
+    background: var(--accent-soft); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; font-size: 1.05rem; margin: 12px 0;
+  }
+  .stat-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .stat-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 0.8rem; color: var(--text-dim); }
+  .stat-pill b { color: var(--text); font-family: var(--font-display); }
+
+  .analysis h4 {
+    font-family: var(--font-display); font-weight: 600; font-size: 0.8rem; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--accent); margin: 18px 0 8px;
+  }
+  .analysis ul { margin: 0; padding-left: 18px; }
+  .analysis li { margin-bottom: 6px; }
+  .analysis .q { color: var(--text-dim); font-style: italic; }
+  .analysis .fix { color: var(--ok); }
+  .a-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .a-table td { border-top: 1px solid var(--border); padding: 7px 6px; vertical-align: top; }
+  .rewrite-box { background: var(--surface-solid); border: 1px solid var(--border); border-left: 3px solid var(--ok); border-radius: 10px; padding: 12px 14px; font-size: 0.95rem; line-height: 1.6; }
+  .drill-box { background: var(--surface-solid); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px 14px; font-size: 0.93rem; line-height: 1.6; white-space: pre-wrap; }
+  .score-big { font-family: var(--font-display); font-weight: 600; font-size: 3rem; line-height: 1; }
+  .score-big small { font-size: 1rem; color: var(--text-dim); font-family: var(--font-body); }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
+  .spark span { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 3px; opacity: 0.55; }
+  .spark span.last { opacity: 1; }
+
+  .conf-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .conf-low { background: rgba(255,117,151,0.15); color: var(--danger); }
+  .conf-medium { background: var(--accent-soft); color: var(--accent); }
+  .conf-high { background: rgba(87,224,168,0.15); color: var(--ok); }
+
+  .draft-row { display: flex; align-items: center; gap: 12px; padding: 11px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; margin-bottom: 8px; }
+  .draft-row:hover { border-color: var(--accent); }
+  .draft-row .d-main { flex: 1; min-width: 0; }
+  .draft-row .d-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .draft-row .d-sub { color: var(--text-dim); font-size: 0.8rem; }
+
+  .heatmap { display: grid; grid-template-columns: repeat(26, 1fr); gap: 3px; margin: 10px 0; max-width: 520px; }
+  .heatmap i { aspect-ratio: 1; border-radius: 2px; background: var(--surface-2); }
+  .heatmap i.l1 { background: rgba(192,124,255,0.35); }
+  .heatmap i.l2 { background: rgba(192,124,255,0.6); }
+  .heatmap i.l3 { background: var(--accent); }
+
+  .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .segmented button {
+    appearance: none; background: var(--surface-2); border: none; color: var(--text-dim);
+    padding: 9px 16px; font-family: var(--font-display); font-weight: 500; font-size: 0.88rem; cursor: pointer;
+  }
+  .segmented button.on { background: var(--grad); color: #fff; }
+
+  @media (max-width: 560px) {
+    .panel { padding: 15px; }
+    .big-timer { font-size: 2rem; }
+    .score-big { font-size: 2.4rem; }
+    .heatmap { grid-template-columns: repeat(20, 1fr); }
+  }
+
+  footer { text-align: center; color: var(--text-dim); font-size: 0.8rem; padding: 20px; }
+  a { color: var(--accent); }
+
+  /* mobile: scale everything down */
+  @media (max-width: 560px) {
+    header { padding: 20px 14px 4px; }
+    header h1 { font-size: 1.5rem; }
+    main { padding: 8px 12px 44px; }
+    .nav { margin-bottom: 16px; }
+    .nav-btn { padding: 9px 15px; font-size: 0.9rem; }
+    .nav-menu, .acct-menu { min-width: 200px; }
+
+    .search-row { gap: 8px; }
+    input[type="text"], input[type="password"], input[type="email"] {
+      padding: 12px 14px; font-size: 0.92rem; min-width: 130px; border-radius: 13px;
+    }
+    button.primary { padding: 12px 16px; font-size: 0.9rem; border-radius: 13px; }
+    button.ghost { padding: 9px 13px; font-size: 0.83rem; border-radius: 11px; }
+    .hint, .section-lead { font-size: 0.8rem; }
+    .status { margin-top: 14px; padding: 11px 14px; font-size: 0.83rem; border-radius: 12px; }
+
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .flip { height: 220px; }
+    .face { padding: 12px; border-radius: 15px; }
+    .face.front { gap: 6px; }
+    .face.front h3 { font-size: 1.2rem; }
+    .face.front .phon { font-size: 0.78rem; }
+    .face.back .back-word { font-size: 0.92rem; gap: 6px; }
+    .face.back .scroll { font-size: 0.76rem; padding-bottom: 16px; }
+    .pos-tag { font-size: 0.76rem; }
+    .face.back .thumb { height: 58px; }
+    .card-audio { width: 24px; height: 24px; font-size: 0.78rem; }
+    .card-del { width: 24px; height: 24px; font-size: 0.78rem; top: 6px; right: 6px; }
+    .flip-tag { font-size: 0.58rem; bottom: 6px; right: 8px; }
+    .card-view { font-size: 0.58rem; bottom: 6px; right: 8px; padding: 3px 8px; }
+    #cardViewInner .flip { height: min(440px, 70vh); }
+    #cardViewInner .face.front h3 { font-size: 1.7rem; }
+    .ex-say { font-size: 0.66rem; padding: 3px 5px; }
+
+    .modal-overlay { padding: 2vh 8px; }
+    .modal { max-height: 94vh; border-radius: 16px; }
+    .modal-close { width: 28px; height: 28px; top: 10px; right: 10px; }
+    .mv-head { padding: 16px 44px 12px 16px; gap: 8px; }
+    .mv-head h2 { font-size: 1.4rem; }
+    .phon { font-size: 0.9rem; }
+    .audio-btn { width: 32px; height: 32px; font-size: 0.9rem; }
+    .mv-body { padding: 14px 16px 18px; gap: 12px; }
+    .mv-body.has-img { grid-template-columns: 1fr; }
+    .word-img { height: 150px; }
+    .mv-actions { padding: 12px 16px 16px; gap: 8px; }
+    .def-row, .ex-list li { font-size: 0.88rem; }
+
+    .quiz-card { padding: 16px; border-radius: 15px; }
+    .quiz-question { font-size: 1rem; margin-bottom: 14px; }
+    .quiz-options { gap: 8px; }
+    .quiz-opt { padding: 11px 13px; font-size: 0.88rem; }
+    .quiz-score { font-size: 1.25rem; }
+    .qstat { padding: 6px 10px; font-size: 0.75rem; }
+    #quizNext, #quizAgain, #quizStartBtn { margin-top: 14px; }
+
+    .syn-word { font-size: 1.3rem; }
+    .chip { padding: 5px 11px; font-size: 0.82rem; }
+
+    .prof-head { gap: 12px; margin-bottom: 16px; }
+    .prof-avatar { width: 50px; height: 50px; font-size: 1.35rem; }
+    .prof-name { font-size: 1.2rem; }
+    .prof-since { font-size: 0.78rem; }
+    .prof-grid { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 9px; margin: 16px 0; }
+    .prof-stat { padding: 12px; border-radius: 12px; }
+    .prof-stat .n { font-size: 1.4rem; }
+    .prof-stat .l { font-size: 0.76rem; }
+    .prof-edit input { min-width: 140px; }
+    .prof-danger { gap: 8px; }
+
+    .auth-box { padding: 24px 18px; }
+    .auth-box h2 { font-size: 1.45rem; }
+    .auth-box p { font-size: 0.83rem; }
+
+    footer { font-size: 0.72rem; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<script>
+  try {
+    var savedTheme = localStorage.getItem("flashkey.theme");
+    if (savedTheme === "light") document.documentElement.setAttribute("data-theme", "light");
+  } catch (e) {}
+</script>
+
+<div class="auth-gate" id="authGate" style="display:none">
+  <div class="auth-box">
+    <h2>🔑 FlashKey</h2>
+    <p id="authLead">Sign in to your account.</p>
+
+    <div class="auth-form">
+      <input type="text" id="authName" placeholder="Your name" autocomplete="name" maxlength="40" style="display:none" />
+      <input type="email" id="authEmail" placeholder="Email" autocomplete="email" />
+      <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password" />
+      <button class="primary" id="authSubmit">Sign in</button>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <div class="auth-divider">or</div>
+    <button class="auth-back" id="authToggle" style="font-size:0.9rem">Create a new account</button>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+<header>
+  <h1>🔑 FlashKey</h1>
+  <div class="header-right">
+    <button class="theme-toggle" id="themeToggle" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+    <div class="acct">
+      <button class="avatar" id="avatarBtn" aria-haspopup="true" aria-expanded="false" title="Account">?</button>
+      <div class="acct-menu" id="avatarMenu" role="menu">
+        <div class="acct-who">Signed in as <b id="whoName">-</b></div>
+        <button class="acct-item" id="goProfile">Profile &amp; settings</button>
+        <button class="acct-item danger" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <nav class="nav" id="navWrap">
+    <button class="nav-btn" id="navBtn" aria-haspopup="true" aria-expanded="false">
+      <span class="nav-ico">☰</span><span id="navLabel">Add Card</span><span class="nav-chev">▾</span>
+    </button>
+    <div class="nav-menu" id="navMenu" role="menu">
+      <button class="nav-item active" data-view="add">Add Card</button>
+      <button class="nav-item" data-view="review">My Cards <span class="count" id="cardCount">0</span></button>
+      <button class="nav-item" data-view="srs">Review <span class="count" id="srsDue">0</span></button>
+      <button class="nav-item" data-view="quiz">Quiz</button>
+      <button class="nav-item" data-view="practice">Practice</button>
+      <button class="nav-item" data-view="write">Write</button>
+      <button class="nav-item" data-view="speak">Speak</button>
+      <button class="nav-item" data-view="syn">Synonyms</button>
+      <button class="nav-item" data-view="history">History <span class="count" id="histCount">0</span></button>
+    </div>
+  </nav>
+
+  <section id="view-add">
+    <div class="search-row">
+      <input type="text" id="wordInput" placeholder="a word or short phrase - e.g. serendipity, olive oil…" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      <button class="primary" id="lookupBtn">Look up</button>
+    </div>
+    <p class="hint"><a href="#" id="importToggle">Import words from a text ↓</a></p>
+    <div class="status" id="status"></div>
+
+    <div class="panel" id="importPanel" style="display:none">
+      <h4 style="margin:0 0 8px">Import from text</h4>
+      <p class="muted" style="margin-top:0">Paste a paragraph or article. FlashKey flags the less common (roughly B2+ and rarer) words so you can add them as cards.</p>
+      <textarea id="importText" placeholder="Paste text here…"></textarea>
+      <div class="row" style="margin-top:10px"><button class="primary" id="importScan">Find advanced words</button></div>
+      <div id="importResult" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section id="view-review" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="filterInput" placeholder="Filter saved words…" autocomplete="off" />
+      <div class="spacer"></div>
+      <span class="select-count" id="selectCount" style="display:none"></span>
+      <button class="ghost" id="selectAllBtn" style="display:none">Select all</button>
+      <button class="ghost danger" id="deleteSelectedBtn" style="display:none" disabled>Delete selected</button>
+      <button class="ghost" id="selectModeBtn">Select</button>
+      <button class="ghost" id="flipAllBtn">Flip all</button>
+      <button class="ghost danger" id="clearAllBtn">Delete all</button>
+    </div>
+    <div class="tools-row">
+      <div class="tag-filter" id="tagFilter" style="display:none"></div>
+      <div class="spacer"></div>
+      <button class="ghost" id="exportCsvBtn">Export CSV</button>
+      <button class="ghost" id="importCsvBtn">Import list</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="emptyState">No flashcards yet. Add one from the <strong>Add Card</strong> tab.</div>
+  </section>
+
+  <div class="modal-overlay" id="importOverlay" aria-hidden="true">
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <button class="modal-close" id="importClose" title="Close" aria-label="Close">✕</button>
+      <div class="mv-head"><h2 id="importTitle">Import a word list</h2></div>
+      <p class="confirm-body">Paste words separated by commas or new lines. A CSV exported from FlashKey works too - only the first column (the word) is read. Each word is looked up and added as a card.</p>
+      <textarea id="importListText" placeholder="serendipity, ephemeral&#10;quixotic&#10;perfunctory" style="min-height:120px"></textarea>
+      <label class="srs-setting" style="margin-top:10px"><span>Tag the imported cards (optional)</span>
+        <input type="text" id="importListTag" placeholder="e.g. gre" maxlength="24" autocomplete="off" /></label>
+      <div class="mv-actions">
+        <button class="primary" id="importListRun">Look up &amp; add</button>
+        <button class="ghost" id="importListCancel">Cancel</button>
+      </div>
+      <div class="muted" id="importListMsg" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <section id="view-srs" style="display:none">
+    <div id="srsIntro">
+      <p class="section-lead">Spaced review. Each card comes back right before you'd forget it. Grade how well you
+        recalled it and FlashKey schedules the next showing: miss it and it comes back soon, nail it and the gap grows.</p>
+      <div id="srsStats" class="quiz-stats"></div>
+      <button class="primary" id="srsStartBtn">Start review</button>
+      <div class="empty" id="srsEmpty" style="display:none"></div>
+      <div class="srs-setting">
+        <label for="srsNewPerDay">New cards to introduce per day</label>
+        <input type="number" id="srsNewPerDay" min="0" max="100" step="1" />
+      </div>
+    </div>
+    <div id="srsPlay" style="display:none">
+      <div class="quiz-progress"><span id="srsProgress"></span><button class="ghost" id="srsQuit">Quit</button></div>
+      <div class="quiz-card">
+        <div class="quiz-qtype" id="srsPhase">Recall the meaning</div>
+        <div class="srs-prompt" id="srsPrompt"></div>
+        <div class="srs-answer" id="srsAnswer" hidden></div>
+      </div>
+      <button class="primary" id="srsRevealBtn">Show answer</button>
+      <div class="srs-grades" id="srsGrades" hidden>
+        <button class="srs-grade again" data-rate="again">Again<small id="srsIvAgain"></small></button>
+        <button class="srs-grade hard" data-rate="hard">Hard<small id="srsIvHard"></small></button>
+        <button class="srs-grade good" data-rate="good">Good<small id="srsIvGood"></small></button>
+        <button class="srs-grade easy" data-rate="easy">Easy<small id="srsIvEasy"></small></button>
+      </div>
+    </div>
+    <div id="srsDone" style="display:none">
+      <div class="quiz-card"><div class="quiz-score" id="srsScore"></div><div class="muted" id="srsDoneNote"></div></div>
+      <button class="primary" id="srsAgainBtn">Back to review</button>
+    </div>
+  </section>
+
+  <section id="view-quiz" style="display:none">
+    <div id="quizIntro">
+      <p class="section-lead">Practise your saved words. Questions cover the definition, the word
+        in a sentence, and telling correct usage from wrong. Words you keep getting right are
+        rested for a few rounds; the ones you miss most come back more often.</p>
+      <div id="quizStats" class="quiz-stats"></div>
+      <button class="primary" id="quizStartBtn">Start quiz</button>
+      <div class="empty" id="quizLocked" style="display:none">
+        Add at least <strong>4</strong> flashcards (from the Add Card tab) to unlock the quiz.
+      </div>
+    </div>
+    <div id="quizPlay" style="display:none">
+      <div class="quiz-progress"><span id="quizProgress"></span><button class="ghost" id="quizQuit">Quit</button></div>
+      <div class="quiz-card">
+        <div class="quiz-qtype" id="quizQType"></div>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+      </div>
+      <button class="primary" id="quizNext" style="display:none">Next</button>
+    </div>
+    <div id="quizDone" style="display:none">
+      <div class="quiz-card">
+        <div class="quiz-score" id="quizScore"></div>
+        <div id="quizReview"></div>
+      </div>
+      <button class="primary" id="quizAgain">New quiz</button>
+    </div>
+  </section>
+
+  <section id="view-practice" style="display:none">
+    <p class="section-lead">Produce, don't just recognise. Pick a drill.</p>
+    <div class="segmented" id="pracModes">
+      <button data-pm="sentence" class="on">Use it in a sentence</button>
+      <button data-pm="colloc">Collocations</button>
+      <button data-pm="nuance">Nuance</button>
+    </div>
+
+    <div class="panel" id="prac-sentence" style="margin-top:14px">
+      <p class="muted" style="margin-top:0">Write a natural sentence using this word. The AI marks whether it's correct and natural.</p>
+      <div class="prompt-box"><b id="pracWord">-</b> <span class="muted" id="pracWordDef"></span></div>
+      <textarea id="pracSentence" placeholder="Your sentence…" style="min-height:80px"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="pracCheck" data-ai>Check</button>
+        <button class="ghost" id="pracSkip">Another word</button>
+      </div>
+      <div id="pracResult" style="margin-top:12px"></div>
+    </div>
+
+    <div class="panel" id="prac-colloc" style="display:none;margin-top:14px">
+      <p class="muted" style="margin-top:0">Words that naturally go before and after a target word - the phrasing C2 speakers reach for automatically.</p>
+      <div class="search-row">
+        <input type="text" id="collInput" placeholder="e.g. decision, mistake, opportunity…" autocomplete="off" />
+        <button class="primary" id="collBtn">Show</button>
+      </div>
+      <div id="collResult" style="margin-top:14px"></div>
+    </div>
+
+    <div class="panel" id="prac-nuance" style="display:none;margin-top:14px">
+      <p class="muted" style="margin-top:0">Type 2-5 near-synonyms; the AI explains connotation, register and where each fits.</p>
+      <div class="search-row">
+        <input type="text" id="nuanceInput" placeholder="e.g. candid, frank, blunt, outspoken" autocomplete="off" />
+        <button class="primary" id="nuanceBtn" data-ai>Explain</button>
+      </div>
+      <div id="nuanceResult" style="margin-top:14px" class="drill-box" hidden></div>
+    </div>
+  </section>
+
+  <section id="view-write" style="display:none">
+    <p class="section-lead">C2 writing tasks with examiner-style feedback and a rewritten model version.</p>
+    <div class="row" style="margin-bottom:12px">
+      <button class="ghost" id="writeNewPrompt">Give me a task</button>
+      <button class="ghost" id="writeBlank">Blank page</button>
+      <button class="ghost" id="writeDraftsToggle">My drafts</button>
+    </div>
+    <div class="prompt-box" id="writePrompt" style="display:none"></div>
+    <textarea id="writeText" placeholder="Write here… aim for 150-300 words."></textarea>
+    <div class="stat-row" id="writeStats"></div>
+    <div class="row">
+      <button class="primary" id="writeFeedbackBtn" data-ai>Get feedback</button>
+      <button class="ghost" id="writeSaveBtn">Save draft</button>
+      <span class="muted" id="writeSaveMsg"></span>
+    </div>
+    <div id="writeFeedback" style="margin-top:16px"></div>
+    <div id="writeDrafts" style="margin-top:16px;display:none"></div>
+  </section>
+
+  <section id="view-speak" style="display:none">
+    <p class="section-lead">Speak for ~30-60 seconds. FlashKey transcribes it in your browser, then the AI acts as your Fluency Analyst and tracks your score over time.</p>
+    <div class="segmented" id="speakModes">
+      <button data-sm="freestyle" class="on">Freestyle</button>
+      <button data-sm="impromptu">Impromptu</button>
+      <button data-sm="roleplay">Roleplay</button>
+    </div>
+
+    <div class="panel" id="speak-main" style="margin-top:14px">
+      <div id="speakPromptWrap" style="display:none">
+        <div class="prompt-box" id="speakPrompt">-</div>
+        <div class="row" style="margin-bottom:10px">
+          <button class="ghost" id="speakNewPrompt">New prompt</button>
+          <span class="muted">15s to think, then 60s to speak.</span>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="primary" id="recBtn">● Start recording</button>
+        <span class="big-timer" id="recTimer">0:00</span>
+        <span id="recLive" class="muted"></span>
+      </div>
+      <p class="muted" id="speakSupport"></p>
+      <textarea id="speakTranscript" placeholder="Your speech appears here - you can fix any mis-heard words before analysing."></textarea>
+      <div class="stat-row" id="speakStats"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="primary" id="analyzeBtn" data-ai>Analyse my fluency</button>
+      </div>
+      <div class="status" id="speakStatus"></div>
+    </div>
+
+    <div class="panel" id="speak-roleplay" style="display:none;margin-top:14px">
+      <p class="muted" style="margin-top:0">Type back and forth with a conversation partner. Each reply ends with a tip on your phrasing.</p>
+      <input type="text" id="rpScenario" placeholder="Scenario (optional) - e.g. a job interview for a design role" autocomplete="off" />
+      <div id="rpLog" style="margin:12px 0;display:flex;flex-direction:column;gap:8px"></div>
+      <div class="search-row">
+        <input type="text" id="rpInput" placeholder="Your line…" autocomplete="off" />
+        <button class="primary" id="rpSend" data-ai>Send</button>
+      </div>
+    </div>
+
+    <div id="speakAnalysis" class="analysis"></div>
+
+    <div class="panel" id="speakProgress" style="display:none">
+      <h4 style="margin-top:0">Fluency over time</h4>
+      <div class="spark" id="speakSpark"></div>
+      <div class="muted" id="speakProgressNote" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="view-syn" style="display:none">
+    <div class="search-row">
+      <input type="text" id="synInput" placeholder="Check a word - e.g. happy, quick, important…" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      <button class="primary" id="synBtn">Check</button>
+    </div>
+    <div class="syn-cards" id="synCards"></div>
+    <div class="status" id="synStatus"></div>
+    <div id="synResult"></div>
+  </section>
+
+  <section id="view-profile" style="display:none">
+    <div class="prof-head">
+      <div class="prof-avatar" id="profAvatar">?</div>
+      <div>
+        <div class="prof-name-row"><span class="prof-name" id="profName">-</span></div>
+        <div class="prof-since" id="profSince"></div>
+      </div>
+    </div>
+    <div class="prof-grid" id="profGrid"></div>
+
+    <div class="panel">
+      <h4 style="margin-top:0;font-family:var(--font-display);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent)">Activity - last 180 days</h4>
+      <div class="heatmap" id="profHeatmap"></div>
+      <div class="muted" id="profStreak"></div>
+    </div>
+    <div class="panel" id="profFluencyPanel" style="display:none">
+      <h4 style="margin-top:0;font-family:var(--font-display);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent)">Fluency score</h4>
+      <div class="spark" id="profSpark"></div>
+      <div class="muted" id="profFluencyNote" style="margin-top:8px"></div>
+    </div>
+
+    <div class="prof-edit">
+      <input type="text" id="profRename" placeholder="Change display name" maxlength="40" autocomplete="off" />
+      <button class="ghost" id="profRenameBtn">Save name</button>
+    </div>
+
+    <p class="section-lead" style="margin-top:22px">Card definitions</p>
+    <div class="panel" style="max-width:460px">
+      <p class="muted" style="margin:0 0 10px">Re-fetch every saved card's definition, parts of speech and examples from the dictionary. Your images are kept.</p>
+      <button class="ghost" id="refreshCardsBtn">Refresh all definitions</button>
+      <div class="muted" id="refreshCardsMsg" style="margin-top:8px"></div>
+    </div>
+
+    <p class="section-lead" style="margin-top:22px">Change password</p>
+    <div class="panel" style="max-width:420px">
+      <div class="auth-form">
+        <input type="password" id="pwCurrent" placeholder="Current password" autocomplete="current-password" />
+        <input type="password" id="pwNew" placeholder="New password (min 8)" autocomplete="new-password" />
+        <button class="primary" id="pwSaveBtn">Update password</button>
+      </div>
+      <div class="auth-err" id="pwMsg"></div>
+    </div>
+
+    <p class="section-lead" style="margin-top:22px">Danger zone</p>
+    <div class="prof-danger">
+      <button class="ghost danger" id="profWipe">Erase all my words</button>
+      <button class="ghost danger" id="profDelete">Delete my account</button>
+    </div>
+  </section>
+
+  <section id="view-history" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="histFilter" placeholder="Filter history…" autocomplete="off" />
+      <div class="spacer"></div>
+      <button class="ghost danger" id="clearHistBtn">Clear history</button>
+    </div>
+    <div class="hist" id="histList"></div>
+    <div class="empty" id="histEmpty">No lookups yet. Every word you look up is logged here, saved as a card or not.</div>
+  </section>
+</main>
+</div>
+
+<div class="modal-overlay" id="modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mvWord">
+    <button class="modal-close" id="mvClose" title="Close" aria-label="Close">✕</button>
+    <div class="mv-head">
+      <h2 id="mvWord"></h2>
+      <span class="phon" id="mvPhon"></span>
+      <button class="audio-btn" id="mvAudio" title="Hear pronunciation" style="display:none">🔊</button>
+      <span class="src-tag" id="mvSrc" style="display:none"></span>
+    </div>
+    <div class="modal-scroll">
+      <div class="mv-body" id="mvBody">
+        <div id="mvDefs"></div>
+        <div id="mvImgWrap" style="display:none">
+          <img class="word-img" id="mvImg" alt="" />
+          <div class="img-credit" id="mvImgCredit"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mv-actions">
+      <button class="primary" id="mvSave">Add as flashcard</button>
+      <button class="ghost" id="mvToggleImg" style="display:none">Remove image</button>
+      <button class="ghost danger" id="mvCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmOverlay" aria-hidden="true">
+  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <button class="modal-close" id="confirmClose" title="Close" aria-label="Close">✕</button>
+    <div class="mv-head"><h2 id="confirmTitle">Delete?</h2></div>
+    <p class="confirm-body" id="confirmBody"></p>
+    <div class="mv-actions">
+      <button class="ghost danger" id="confirmOkBtn">Delete</button>
+      <button class="ghost" id="confirmCancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cardViewOverlay" aria-hidden="true">
+  <div class="modal cardview-modal" role="dialog" aria-modal="true" aria-label="Flashcard">
+    <button class="modal-close" id="cardViewClose" title="Close" aria-label="Close">✕</button>
+    <div id="cardViewInner"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var themeToggle = $("themeToggle");
+  function applyTheme(theme) {
+    if (theme === "light") document.documentElement.setAttribute("data-theme", "light");
+    else document.documentElement.removeAttribute("data-theme");
+    themeToggle.textContent = theme === "light" ? "🌙" : "☀️";
+    var label = theme === "light" ? "Switch to dark mode" : "Switch to light mode";
+    themeToggle.title = label; themeToggle.setAttribute("aria-label", label);
+  }
+  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+  themeToggle.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    applyTheme(next);
+    try { localStorage.setItem("flashkey.theme", next); } catch (e) {}
+  });
+
+  var IMG_API = "https://api.openverse.org/v1/images/?mature=false&page_size=8&q=";
+  var WIKI_SUMMARY_API = "https://en.wikipedia.org/api/rest_v1/page/summary/";
+  var IMG_BLOCKLIST = /\b(graffiti|street art|mural|tagger|tagging|nebula|galaxy|constellation|nasa|hubble|chandra|telescope|spacecraft|album cover|book cover|coat of arms)\b/i;
+
+  async function api(method, path, body) {
+    var res = await fetch("/api" + path, {
+      method: method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: "same-origin"
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      var err = new Error((data && data.error) || ("HTTP " + res.status));
+      err.status = res.status; err.data = data || {};
+      throw err;
+    }
+    return data;
+  }
+
+  var me = null, cards = [], history = [], quiz = null, current = null, started = false;
+  var selectMode = false, selectedIds = {};
+  var HIST_MAX = 200;
+
+  api("GET", "/me").then(function (r) { startApp(r.user); }).catch(function () { showAuth(); });
+
+  var authGate = $("authGate"), app = $("app");
+  var authMode = "login";
+  var authName = $("authName"), authEmail = $("authEmail"), authPassword = $("authPassword"),
+      authSubmit = $("authSubmit"), authErr = $("authErr"), authToggle = $("authToggle"), authLead = $("authLead");
+
+  function showAuth() {
+    app.style.display = "none";
+    authGate.style.display = "flex";
+    setAuthMode("login");
+    authEmail.focus();
+  }
+  function setAuthMode(m) {
+    authMode = m;
+    authErr.textContent = "";
+    if (m === "register") {
+      authLead.textContent = "Create an account. Your data is stored on the server against your email.";
+      authName.style.display = "";
+      authSubmit.textContent = "Create account";
+      authToggle.textContent = "I already have an account";
+    } else {
+      authLead.textContent = "Sign in to your account.";
+      authName.style.display = "none";
+      authSubmit.textContent = "Sign in";
+      authToggle.textContent = "Create a new account";
+    }
+  }
+  authToggle.addEventListener("click", function () { setAuthMode(authMode === "login" ? "register" : "login"); });
+  function submitAuth() {
+    var email = (authEmail.value || "").trim();
+    var password = authPassword.value || "";
+    var name = (authName.value || "").trim();
+    if (!email || !password) { authErr.textContent = "Email and password are required."; return; }
+    if (authMode === "register" && !name) { authErr.textContent = "Enter your name."; return; }
+    authSubmit.disabled = true;
+    authErr.textContent = "";
+    var path = authMode === "register" ? "/register" : "/login";
+    var payload = authMode === "register" ? { email: email, password: password, name: name } : { email: email, password: password };
+    api("POST", path, payload)
+      .then(function () { location.reload(); })
+      .catch(function (e) { authErr.textContent = e.message || "Something went wrong."; authSubmit.disabled = false; });
+  }
+  authSubmit.addEventListener("click", submitAuth);
+  [authEmail, authPassword, authName].forEach(function (el) {
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter") submitAuth(); });
+  });
+
+  function startApp(user) {
+    me = user;
+    authGate.style.display = "none";
+    app.style.display = "block";
+    $("whoName").textContent = me.name;
+    $("avatarBtn").textContent = (me.name || "?").slice(0, 1).toUpperCase();
+    api("GET", "/state")
+      .then(function (st) {
+        cards = (st.cards || []).map(migrateEntry);
+        history = (st.history || []).map(migrateEntry);
+        quiz = normalizeQuiz(st.quiz);
+        initApp();
+      })
+      .catch(function () {
+        cards = []; history = []; quiz = normalizeQuiz(null);
+        initApp();
+        setStatus("Couldn’t load your data from the server. Reload to retry.", "err");
+      });
+  }
+
+  function syncErr(e) {
+    setStatus("Couldn’t sync with the server (" + ((e && e.message) || "offline") + "). Reload before making more changes.", "err");
+  }
+  function pushCard(card) { return api("POST", "/cards", { card: card }).catch(syncErr); }
+  function pushCardDelete(id) { return api("DELETE", "/cards?id=" + encodeURIComponent(id)).catch(syncErr); }
+  function pushCardsDelete(ids) { return api("DELETE", "/cards?ids=" + encodeURIComponent(ids.join(","))).catch(syncErr); }
+  function pushCardDeleteAll() { return api("DELETE", "/cards?all=1").catch(syncErr); }
+  function pushHistory(rec) { return api("POST", "/history", { rec: rec }).catch(syncErr); }
+  function pushHistoryDelete(word) { return api("DELETE", "/history?word=" + encodeURIComponent(word)).catch(syncErr); }
+  function pushHistoryClear() { return api("DELETE", "/history?all=1").catch(syncErr); }
+  function pushQuiz() { return api("PUT", "/quiz", { quiz: quiz }).catch(syncErr); }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var sameYear = d.getFullYear() === new Date().getFullYear();
+    return d.toLocaleDateString(undefined, sameYear ? { month: "short", day: "numeric" } : { year: "numeric", month: "short", day: "numeric" });
+  }
+  function uniqStrings(arr) {
+    var seen = {}, out = [];
+    (arr || []).forEach(function (s) {
+      s = (s == null ? "" : String(s)).trim();
+      var k = s.toLowerCase();
+      if (s && !seen[k]) { seen[k] = 1; out.push(s); }
+    });
+    return out;
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function sample(arr, n) { return shuffle(arr).slice(0, n); }
+  function migrateEntry(e) {
+    if (!e) return e;
+    if (Array.isArray(e.examples) && (!e.meanings || !e.meanings[0] || !e.meanings[0].definitions)) return e;
+    var meanings = [], examples = Array.isArray(e.examples) ? e.examples.slice() : [];
+    (e.meanings || []).forEach(function (m) {
+      if (m && m.definitions) {
+        if (m.definitions[0]) meanings.push({ partOfSpeech: m.partOfSpeech || "", definition: m.definitions[0].definition });
+        m.definitions.forEach(function (d) { if (d && d.example) examples.push(d.example); });
+      } else if (m) {
+        meanings.push({ partOfSpeech: m.partOfSpeech || "", definition: m.definition });
+      }
+    });
+    e.meanings = meanings.slice(0, 5);
+    e.examples = uniqStrings(examples).slice(0, 10);
+    return e;
+  }
+  function firstDefinition(entry) {
+    var m = entry.meanings && entry.meanings[0];
+    return m ? (m.definition || (m.definitions && m.definitions[0] && m.definitions[0].definition) || "") : "";
+  }
+  function hasCard(word) { return cards.some(function (c) { return c.word === word; }); }
+  function wordRegex(word) {
+    var w = (word || "").toLowerCase();
+    var stem = w.length > 4 ? w.slice(0, w.length - 2) : w;
+    return new RegExp("\\b" + stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  }
+  function wholeWordRegex(word) {
+    var w = (word || "").toLowerCase();
+    var stem = w.length > 4 ? w.slice(0, w.length - 2) : w;
+    return new RegExp("\\b" + stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[a-z]*\\b", "i");
+  }
+  function normalizeQuiz(q) {
+    q = q || {};
+    var s = q.srs || {};
+    return {
+      quizCount: q.quizCount || 0, sessions: q.sessions || 0,
+      totalAnswers: q.totalAnswers || 0, totalCorrect: q.totalCorrect || 0,
+      bestStreak: q.bestStreak || 0, curStreak: q.curStreak || 0,
+      stats: q.stats || {},
+      srs: {
+        newPerDay: (typeof s.newPerDay === "number" && s.newPerDay >= 0) ? s.newPerDay : 15,
+        introDay: s.introDay || "", introCount: s.introCount || 0,
+        reviews: s.reviews || 0
+      }
+    };
+  }
+  function wstat(word) {
+    if (!quiz.stats[word]) quiz.stats[word] = { seen: 0, correct: 0, wrong: 0, streak: 0, snoozeUntil: 0, everCleared: false };
+    return quiz.stats[word];
+  }
+
+  var _voice = null;
+  function pickVoice() {
+    var vs = (window.speechSynthesis && window.speechSynthesis.getVoices && window.speechSynthesis.getVoices()) || [];
+    if (!vs.length) return null;
+    var en = vs.filter(function (v) { return /^en(-|_|\b)/i.test(v.lang || ""); });
+    var pool = en.length ? en : vs;
+    var tests = [
+      function (v) { return /natural|neural/i.test(v.name); },
+      function (v) { return /google/i.test(v.name); },
+      function (v) { return /(samantha|ava|allison|aaron|zoe|serena)/i.test(v.name); },
+      function (v) { return /^en-US/i.test(v.lang) && v.localService; },
+      function (v) { return /^en-US/i.test(v.lang); },
+      function (v) { return /^en-GB/i.test(v.lang); },
+      function () { return true; }
+    ];
+    for (var i = 0; i < tests.length; i++) for (var j = 0; j < pool.length; j++) if (tests[i](pool[j])) return pool[j];
+    return pool[0];
+  }
+  if ("speechSynthesis" in window) {
+    _voice = pickVoice();
+    window.speechSynthesis.onvoiceschanged = function () { _voice = pickVoice() || _voice; };
+  }
+  function ttsSpeak(text) {
+    try {
+      if (!("speechSynthesis" in window)) return;
+      if (!_voice) _voice = pickVoice();
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      if (_voice) { u.voice = _voice; u.lang = _voice.lang; } else { u.lang = "en-US"; }
+      u.rate = 0.95; u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function googleTTS(text) {
+    return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=" + encodeURIComponent(text.slice(0, 190));
+  }
+  function playChain(urls, i, text) {
+    if (i >= urls.length) { ttsSpeak(text); return; }
+    var a = new Audio(), moved = false;
+    var next = function () { if (moved) return; moved = true; playChain(urls, i + 1, text); };
+    a.onerror = next;
+    a.onplaying = function () { moved = true; };
+    try { a.src = urls[i]; var p = a.play(); if (p && p.catch) p.catch(next); } catch (e) { next(); }
+  }
+  function speak(text, audioUrl) {
+    text = (text || "").trim();
+    if (!text) return;
+    var urls = [];
+    if (audioUrl) urls.push(audioUrl);
+    urls.push(googleTTS(text));
+    playChain(urls, 0, text);
+  }
+
+  function wikiThumb(word) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 5000);
+    return fetch(WIKI_SUMMARY_API + encodeURIComponent(word), ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || j.type !== "standard" || !j.thumbnail || !j.thumbnail.source) return null;
+        return { url: j.thumbnail.source, credit: "Wikipedia" };
+      })
+      .catch(function () { clearTimeout(timer); return null; });
+  }
+  function openverseImage(word) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    return fetch(IMG_API + encodeURIComponent(word), ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var results = (j && j.results) || [];
+        if (!results.length) return null;
+        var pick = results.find(function (it) {
+          var text = (it.title || "") + " " + (it.tags || []).map(function (t) { return t.name || ""; }).join(" ");
+          return !IMG_BLOCKLIST.test(text);
+        }) || results[0];
+        var url = pick.thumbnail || pick.url;
+        if (!url) return null;
+        return { url: url, credit: (pick.creator ? pick.creator + " · " : "") + (pick.source || "Openverse") };
+      })
+      .catch(function () { clearTimeout(timer); return null; });
+  }
+  function fetchImage(word) {
+    return wikiThumb(word).then(function (img) { return img || openverseImage(word); });
+  }
+
+  function entryBodyHTML(entry) {
+    var e = migrateEntry(entry);
+    var lastPos = "";
+    var defs = (e.meanings || []).map(function (m) {
+      var showTag = m.partOfSpeech && m.partOfSpeech !== lastPos;
+      lastPos = m.partOfSpeech || lastPos;
+      var tag = showTag ? '<span class="pos-tag">' + esc(m.partOfSpeech) + "</span>" : '<span class="pos-tag" style="opacity:0">•</span>';
+      return '<div class="def-row">' + tag + esc(m.definition || "") + "</div>";
+    }).join("");
+    var exItems = (e.examples || []).map(function (s) {
+      return "<li><span>" + esc(s) + "</span><button class=\"ex-say\" title=\"Hear this sentence\" data-say=\"" + esc(s) + "\">🔊</button></li>";
+    }).join("");
+    var exBlock = exItems
+      ? '<div class="ex-head">Examples in use</div><ul class="ex-list">' + exItems + "</ul>"
+      : '<div class="ex-head">Examples in use</div><div class="ex-none">No example sentences available for this word.</div>';
+    return '<div class="defs">' + defs + "</div>" + exBlock;
+  }
+
+  var statusEl = $("status");
+  function setStatus(msg, kind) { statusEl.textContent = msg; statusEl.className = "status show " + (kind || "info"); }
+
+  var wordInput, lookupBtn, grid, emptyState, cardCount, filterInput, flipAllBtn, clearAllBtn,
+      selectModeBtn, selectAllBtn, deleteSelectedBtn, selectCount,
+      confirmOverlay, confirmTitle, confirmBody, confirmOkBtn, confirmCancelBtn, confirmClose,
+      cardViewOverlay, cardViewInner, cardViewClose,
+      histList, histEmpty, histFilter, histCount, clearHistBtn,
+      modal, mvWord, mvPhon, mvAudio, mvSrc, mvBody, mvDefs, mvImgWrap, mvImg, mvImgCredit, mvSave, mvToggleImg, mvCancel, mvClose,
+      synInput, synBtn, synStatus, synResult, synCards,
+      quizIntro, quizPlay, quizDone, quizStatsEl, quizStartBtn, quizLocked, quizProgress, quizQType, quizQuestion,
+      quizOptions, quizFeedback, quizNext, quizQuit, quizScore, quizReview, quizAgain,
+      profAvatar, profName, profSince, profGrid, profRename, profRenameBtn, profWipe, profDelete,
+      refreshCardsBtn, refreshCardsMsg;
+
+  var QN = 8, qSession = null;
+  var srsSession = null;
+
+  function initApp() {
+    if (started) { renderAll(); return; }
+    started = true;
+
+    wordInput = $("wordInput"); lookupBtn = $("lookupBtn");
+    grid = $("grid"); emptyState = $("emptyState"); cardCount = $("cardCount");
+    filterInput = $("filterInput"); flipAllBtn = $("flipAllBtn"); clearAllBtn = $("clearAllBtn");
+    selectModeBtn = $("selectModeBtn"); selectAllBtn = $("selectAllBtn"); deleteSelectedBtn = $("deleteSelectedBtn"); selectCount = $("selectCount");
+    confirmOverlay = $("confirmOverlay"); confirmTitle = $("confirmTitle"); confirmBody = $("confirmBody");
+    confirmOkBtn = $("confirmOkBtn"); confirmCancelBtn = $("confirmCancelBtn"); confirmClose = $("confirmClose");
+    cardViewOverlay = $("cardViewOverlay"); cardViewInner = $("cardViewInner"); cardViewClose = $("cardViewClose");
+    histList = $("histList"); histEmpty = $("histEmpty"); histFilter = $("histFilter"); histCount = $("histCount"); clearHistBtn = $("clearHistBtn");
+    modal = $("modal"); mvWord = $("mvWord"); mvPhon = $("mvPhon"); mvAudio = $("mvAudio"); mvSrc = $("mvSrc");
+    mvBody = $("mvBody"); mvDefs = $("mvDefs"); mvImgWrap = $("mvImgWrap"); mvImg = $("mvImg"); mvImgCredit = $("mvImgCredit");
+    mvSave = $("mvSave"); mvToggleImg = $("mvToggleImg"); mvCancel = $("mvCancel"); mvClose = $("mvClose");
+    synInput = $("synInput"); synBtn = $("synBtn"); synStatus = $("synStatus"); synResult = $("synResult"); synCards = $("synCards");
+    quizIntro = $("quizIntro"); quizPlay = $("quizPlay"); quizDone = $("quizDone"); quizStatsEl = $("quizStats");
+    quizStartBtn = $("quizStartBtn"); quizLocked = $("quizLocked"); quizProgress = $("quizProgress");
+    quizQType = $("quizQType"); quizQuestion = $("quizQuestion"); quizOptions = $("quizOptions"); quizFeedback = $("quizFeedback");
+    quizNext = $("quizNext"); quizQuit = $("quizQuit"); quizScore = $("quizScore"); quizReview = $("quizReview"); quizAgain = $("quizAgain");
+    profAvatar = $("profAvatar"); profName = $("profName"); profSince = $("profSince"); profGrid = $("profGrid");
+    profRename = $("profRename"); profRenameBtn = $("profRenameBtn"); profWipe = $("profWipe"); profDelete = $("profDelete");
+    refreshCardsBtn = $("refreshCardsBtn"); refreshCardsMsg = $("refreshCardsMsg");
+
+    lookupBtn.addEventListener("click", function () { lookup(); });
+    wordInput.addEventListener("keydown", function (e) { if (e.key === "Enter") lookup(); });
+
+    histList.addEventListener("click", function (e) {
+      var del = e.target.closest("[data-histdel]");
+      if (del) {
+        var w = del.getAttribute("data-histdel");
+        history = history.filter(function (h) { return h.word !== w; });
+        pushHistoryDelete(w); renderHistory(); updateCounts();
+        return;
+      }
+      var row = e.target.closest(".hist-row");
+      if (row) {
+        var rec = history.find(function (h) { return h.word === row.getAttribute("data-word"); });
+        if (rec) openModal(JSON.parse(JSON.stringify(rec)));
+      }
+    });
+    histFilter.addEventListener("input", renderHistory);
+    clearHistBtn.addEventListener("click", function () {
+      if (!history.length) return;
+      if (confirm("Clear the entire lookup history (" + history.length + " words)? Saved flashcards are not affected.")) {
+        history = []; pushHistoryClear(); renderHistory(); updateCounts();
+      }
+    });
+
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+    mvClose.addEventListener("click", closeModal);
+    mvCancel.addEventListener("click", closeModal);
+    confirmOverlay.addEventListener("click", function (e) { if (e.target === confirmOverlay) closeConfirm(false); });
+    confirmClose.addEventListener("click", function () { closeConfirm(false); });
+    confirmCancelBtn.addEventListener("click", function () { closeConfirm(false); });
+    confirmOkBtn.addEventListener("click", function () { closeConfirm(true); });
+    cardViewOverlay.addEventListener("click", function (e) { if (e.target === cardViewOverlay) closeCardView(); });
+    cardViewClose.addEventListener("click", closeCardView);
+    cardViewInner.addEventListener("click", function (e) {
+      var sw = e.target.closest("[data-say-word]");
+      if (sw) { e.stopPropagation(); speak(sw.getAttribute("data-say-word")); return; }
+      var se = e.target.closest("[data-say]");
+      if (se) { e.stopPropagation(); speak(se.getAttribute("data-say")); return; }
+      var tx = e.target.closest("[data-tagdel]");
+      if (tx) {
+        e.stopPropagation();
+        var ed = tx.closest("[data-tagcard]"); var id = ed && ed.getAttribute("data-tagcard");
+        var card = cards.find(function (c) { return c.id === id; });
+        if (card) { setCardTags(id, (card.tags || []).filter(function (x) { return x !== tx.getAttribute("data-tagdel"); })); openCardView(id); }
+        return;
+      }
+      if (e.target.closest(".tag-editor")) return;
+      var fl = e.target.closest(".flip");
+      if (fl) fl.classList.toggle("flipped");
+    });
+    cardViewInner.addEventListener("keydown", function (e) {
+      var inp = e.target.closest(".tag-add");
+      if (!inp || e.key !== "Enter") return;
+      e.preventDefault();
+      var ed = inp.closest("[data-tagcard]"); var id = ed && ed.getAttribute("data-tagcard");
+      var card = cards.find(function (c) { return c.id === id; });
+      var t = normTag(inp.value);
+      if (card && t) { setCardTags(id, (card.tags || []).concat(t)); openCardView(id); }
+    });
+    mvDefs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-say]");
+      if (b) speak(b.getAttribute("data-say"));
+    });
+    mvToggleImg.addEventListener("click", function () {
+      if (!current) return;
+      current.image = ""; current.imageCredit = "";
+      if (hasCard(current.word)) {
+        var updated = null;
+        cards = cards.map(function (c) {
+          if (c.word === current.word) { updated = Object.assign({}, c, { image: "", imageCredit: "" }); return updated; }
+          return c;
+        });
+        if (updated) pushCard(updated);
+        renderGrid();
+      }
+      renderModal(current);
+    });
+    mvSave.addEventListener("click", function () {
+      if (!current || hasCard(current.word)) return;
+      var word = current.word;
+      var card = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        word: word, phonetic: current.phonetic || "", audio: current.audio || "",
+        meanings: current.meanings, examples: current.examples || [],
+        image: current.image || "", imageCredit: current.imageCredit || "",
+        source: current.source || "", tags: [],
+        createdAt: new Date().toISOString()
+      };
+      cards.unshift(card);
+      pushCard(card);
+      renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro();
+      closeModal();
+      setStatus("Added the “" + word + "” flashcard.", "ok");
+      wordInput.value = ""; wordInput.focus();
+    });
+
+    grid.addEventListener("click", function (e) {
+      var flipEl = e.target.closest(".flip");
+      if (selectMode) {
+        if (flipEl) toggleSelectCard(flipEl.getAttribute("data-id"), flipEl);
+        return;
+      }
+      var sw = e.target.closest("[data-say-word]");
+      if (sw) {
+        e.stopPropagation();
+        var fl = sw.closest(".flip");
+        var sc = fl && cards.find(function (x) { return x.id === fl.getAttribute("data-id"); });
+        speak(sw.getAttribute("data-say-word"), sc && sc.audio);
+        return;
+      }
+      var se = e.target.closest("[data-say]");
+      if (se) { e.stopPropagation(); speak(se.getAttribute("data-say")); return; }
+      var imgdel = e.target.closest("[data-imgdel]");
+      if (imgdel) {
+        e.stopPropagation();
+        var ic = cards.find(function (x) { return x.id === imgdel.getAttribute("data-imgdel"); });
+        if (ic) { ic.image = ""; ic.imageCredit = ""; pushCard(ic); renderGrid(); }
+        return;
+      }
+      var del = e.target.closest("[data-del]");
+      if (del) {
+        e.stopPropagation();
+        var c = cards.find(function (x) { return x.id === del.getAttribute("data-del"); });
+        if (!c) return;
+        confirmDialog("Delete this flashcard?", "“" + c.word + "” will be removed from My Cards. It stays in your History.", "Delete").then(function (ok) {
+          if (!ok) return;
+          cards = cards.filter(function (x) { return x.id !== c.id; });
+          pushCardDelete(c.id);
+          renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro();
+        });
+        return;
+      }
+      var vc = e.target.closest("[data-viewcard]");
+      if (vc) { e.stopPropagation(); openCardView(vc.getAttribute("data-viewcard")); return; }
+      if (flipEl) flipEl.classList.toggle("flipped");
+    });
+    filterInput.addEventListener("input", function () { renderGrid(); if (selectMode) updateSelectUI(); });
+    flipAllBtn.addEventListener("click", function () {
+      var flips = grid.querySelectorAll(".flip");
+      var any = Array.prototype.some.call(flips, function (f) { return !f.classList.contains("flipped"); });
+      Array.prototype.forEach.call(flips, function (f) { f.classList.toggle("flipped", any); });
+    });
+    clearAllBtn.addEventListener("click", function () {
+      if (!cards.length) return;
+      confirmDialog("Delete ALL flashcards?", "This deletes all " + cards.length + " saved cards. This cannot be undone. (History is not affected.)", "Delete all").then(function (ok) {
+        if (!ok) return;
+        cards = []; pushCardDeleteAll(); renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro();
+      });
+    });
+    selectModeBtn.addEventListener("click", function () { setSelectMode(!selectMode); });
+    selectAllBtn.addEventListener("click", function () {
+      var list = visibleCards();
+      var allSelected = list.length && list.every(function (c) { return selectedIds[c.id]; });
+      selectedIds = {};
+      if (!allSelected) list.forEach(function (c) { selectedIds[c.id] = true; });
+      applySelectionClasses();
+      updateSelectUI();
+    });
+    deleteSelectedBtn.addEventListener("click", function () {
+      var ids = Object.keys(selectedIds);
+      if (!ids.length) return;
+      var words = cards.filter(function (c) { return selectedIds[c.id]; }).map(function (c) { return c.word; });
+      var preview = words.slice(0, 4).join(", ") + (words.length > 4 ? ", …" : "");
+      confirmDialog(
+        "Delete " + ids.length + " flashcard" + (ids.length === 1 ? "" : "s") + "?",
+        preview + ". This cannot be undone. (History is not affected.)",
+        "Delete"
+      ).then(function (ok) {
+        if (!ok) return;
+        cards = cards.filter(function (c) { return !selectedIds[c.id]; });
+        pushCardsDelete(ids);
+        setSelectMode(false);
+        renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro();
+      });
+    });
+
+    synBtn.addEventListener("click", function () { checkSyn(); });
+    synInput.addEventListener("keydown", function (e) { if (e.key === "Enter") checkSyn(); });
+    synResult.addEventListener("click", function (e) {
+      var s = e.target.closest("[data-syn]");
+      if (s) { checkSyn(s.getAttribute("data-syn")); return; }
+      var say = e.target.closest("[data-say]");
+      if (say) speak(say.getAttribute("data-say"));
+    });
+
+    quizOptions.addEventListener("click", onQuizAnswer);
+    quizNext.addEventListener("click", function () {
+      var s = qSession; s.i++;
+      if (s.i >= s.questions.length) finishQuiz(); else showQuestion();
+    });
+    quizQuit.addEventListener("click", function () { if (confirm("Quit this quiz? Answered questions are kept.")) endToIntro(); });
+    quizStartBtn.addEventListener("click", startQuiz);
+    quizAgain.addEventListener("click", function () { endToIntro(); startQuiz(); });
+
+    $("srsStartBtn").addEventListener("click", startSrs);
+    $("srsRevealBtn").addEventListener("click", srsReveal);
+    $("srsAgainBtn").addEventListener("click", srsToIntro);
+    $("srsQuit").addEventListener("click", function () {
+      if (!srsSession || srsSession.reviewed === 0 || confirm("Quit this review? Cards you graded are saved.")) srsToIntro();
+    });
+    $("srsGrades").addEventListener("click", function (e) {
+      var g = e.target.closest("[data-rate]");
+      if (g) srsGrade(g.getAttribute("data-rate"));
+    });
+    $("srsPlay").addEventListener("click", function (e) {
+      var sw = e.target.closest("[data-say-word]");
+      if (sw) { e.stopPropagation(); speak(sw.getAttribute("data-say-word")); return; }
+      var se = e.target.closest("[data-say]");
+      if (se) { e.stopPropagation(); speak(se.getAttribute("data-say")); return; }
+    });
+    $("srsNewPerDay").addEventListener("change", function () {
+      var v = Math.max(0, Math.min(100, parseInt(this.value, 10) || 0));
+      this.value = v; quiz.srs.newPerDay = v; pushQuiz(); renderSrsIntro(); updateCounts();
+    });
+
+    $("tagFilter").addEventListener("click", function (e) {
+      var p = e.target.closest("[data-tag]");
+      if (!p) return;
+      activeTag = p.getAttribute("data-tag");
+      renderGrid();
+    });
+    $("exportCsvBtn").addEventListener("click", exportCsv);
+    $("importCsvBtn").addEventListener("click", openImportModal);
+    $("importClose").addEventListener("click", closeImportModal);
+    $("importListCancel").addEventListener("click", closeImportModal);
+    $("importOverlay").addEventListener("click", function (e) { if (e.target === $("importOverlay")) closeImportModal(); });
+    $("importListRun").addEventListener("click", runImportList);
+    document.addEventListener("keydown", function (e) {
+      if (!srsSession || $("view-srs").style.display === "none") return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (!srsSession.revealed && (e.key === " " || e.key === "Enter")) { e.preventDefault(); srsReveal(); return; }
+      if (srsSession.revealed && e.key >= "1" && e.key <= "4") {
+        srsGrade(["again", "hard", "good", "easy"][parseInt(e.key, 10) - 1]);
+      }
+    });
+
+    profRenameBtn.addEventListener("click", function () {
+      var n = (profRename.value || "").trim();
+      if (!n) return;
+      api("PATCH", "/profile", { name: n })
+        .then(function (r) { me.name = r.user.name; profRename.value = ""; $("whoName").textContent = me.name; $("avatarBtn").textContent = (me.name || "?").slice(0, 1).toUpperCase(); renderProfile(); })
+        .catch(function (e) { alert(e.message || "Couldn’t rename."); });
+    });
+    refreshCardsBtn.addEventListener("click", function () {
+      if (!cards.length) { refreshCardsMsg.textContent = "You have no cards yet."; return; }
+      refreshCardsBtn.disabled = true;
+      var totalUpdated = 0, totalFailed = 0;
+      function batch(cursor) {
+        return api("POST", "/cards/refresh", { cursor: String(cursor) }).then(function (r) {
+          totalUpdated += r.updated || 0; totalFailed += r.failed || 0;
+          refreshCardsMsg.textContent = "Refreshing " + r.processed + " / " + r.total + "…";
+          if (!r.done) return batch(r.processed);
+          refreshCardsMsg.textContent = "Done. Updated " + totalUpdated + " of " + r.total + " card" + (r.total === 1 ? "" : "s") +
+            (totalFailed ? " (" + totalFailed + " couldn’t be looked up)." : ".");
+          return api("GET", "/state").then(function (s) { cards = s.cards || cards; renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro(); });
+        });
+      }
+      batch(0).catch(function (e) {
+        refreshCardsMsg.textContent = (e && e.message) || "Something went wrong. Try again.";
+      }).finally(function () { refreshCardsBtn.disabled = false; });
+    });
+    profWipe.addEventListener("click", function () {
+      if (!confirm('Erase ALL your flashcards, history and quiz progress? This cannot be undone.')) return;
+      if (!confirm("Really erase everything? Last chance.")) return;
+      api("POST", "/wipe").then(function () {
+        cards = []; history = []; quiz = normalizeQuiz(null);
+        renderAll();
+        alert("Done - your account is now empty.");
+      }).catch(function (e) { alert(e.message || "Couldn’t wipe."); });
+    });
+    profDelete.addEventListener("click", function () {
+      if (!confirm('Permanently delete your account "' + me.name + '" and everything in it?')) return;
+      if (!confirm("This removes your login and all data forever. Continue?")) return;
+      api("POST", "/account/delete").finally(function () { location.reload(); });
+    });
+
+    $("pwSaveBtn").addEventListener("click", function () {
+      var cur = $("pwCurrent").value || "", nxt = $("pwNew").value || "";
+      var msg = $("pwMsg");
+      if (nxt.length < 8) { msg.style.color = "var(--danger)"; msg.textContent = "New password must be at least 8 characters."; return; }
+      $("pwSaveBtn").disabled = true;
+      msg.style.color = "var(--text-dim)"; msg.textContent = "Updating…";
+      api("POST", "/password", { current: cur, next: nxt })
+        .then(function () {
+          $("pwCurrent").value = ""; $("pwNew").value = "";
+          msg.style.color = "var(--ok)"; msg.textContent = "Password updated.";
+        })
+        .catch(function (e) { msg.style.color = "var(--danger)"; msg.textContent = e.message || "Couldn’t update password."; })
+        .finally(function () { $("pwSaveBtn").disabled = false; });
+    });
+
+    $("logoutBtn").addEventListener("click", function () {
+      api("POST", "/logout").finally(function () { location.reload(); });
+    });
+
+    initImport();
+    initPractice();
+    initWrite();
+    initSpeak();
+
+    // navigation
+    var VIEWS = ["add", "review", "srs", "quiz", "practice", "write", "speak", "syn", "profile", "history"];
+    var navWrap = $("navWrap"), navBtn = $("navBtn"), navMenu = $("navMenu"), navLabel = $("navLabel");
+    var avatarBtn = $("avatarBtn"), avatarMenu = $("avatarMenu");
+
+    function closeMenus() {
+      navMenu.classList.remove("open"); navWrap.classList.remove("open"); navBtn.setAttribute("aria-expanded", "false");
+      avatarMenu.classList.remove("open"); avatarBtn.setAttribute("aria-expanded", "false");
+    }
+    showView = function (view) {
+      VIEWS.forEach(function (v) { $("view-" + v).style.display = v === view ? "block" : "none"; });
+      var items = document.querySelectorAll(".nav-item");
+      Array.prototype.forEach.call(items, function (x) { x.classList.toggle("active", x.getAttribute("data-view") === view); });
+      var cur = document.querySelector('.nav-item[data-view="' + view + '"]');
+      navLabel.textContent = cur ? cur.textContent.replace(/\s*\d+\s*$/, "").trim() : (view.charAt(0).toUpperCase() + view.slice(1));
+      closeMenus();
+      if (view !== "review" && selectMode) setSelectMode(false);
+      if (view === "review") renderGrid();
+      if (view === "srs" && !srsSession) srsToIntro();
+      if (view === "history") renderHistory();
+      if (view === "quiz" && !qSession) endToIntro();
+      if (view === "profile") renderProfile();
+      if (view === "practice") pracLoadWord();
+      if (view === "write") renderDrafts();
+      if (view === "speak") speakOnShow();
+      if (view === "syn") renderSynCards();
+    };
+
+    navBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = !navMenu.classList.contains("open");
+      closeMenus();
+      if (open) { navMenu.classList.add("open"); navWrap.classList.add("open"); navBtn.setAttribute("aria-expanded", "true"); }
+    });
+    navMenu.addEventListener("click", function (e) {
+      var it = e.target.closest(".nav-item");
+      if (it) showView(it.getAttribute("data-view"));
+    });
+    avatarBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = !avatarMenu.classList.contains("open");
+      closeMenus();
+      if (open) { avatarMenu.classList.add("open"); avatarBtn.setAttribute("aria-expanded", "true"); }
+    });
+    $("goProfile").addEventListener("click", function () { showView("profile"); });
+    document.addEventListener("click", closeMenus);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenus(); });
+
+    renderAll();
+  }
+
+  var showView = function () {};
+
+  function renderAll() {
+    updateCounts(); renderGrid(); renderHistory(); refreshQuizIntro(); renderProfile(); loadAiStatus(); renderSynCards();
+  }
+  function updateCounts() {
+    if (cardCount) cardCount.textContent = cards.length;
+    if (histCount) histCount.textContent = history.length;
+    var srsBadge = $("srsDue");
+    if (srsBadge) {
+      var b = srsBuckets();
+      var n = b.due.length + b.fresh.length;
+      srsBadge.textContent = n;
+      srsBadge.style.display = n ? "" : "none";
+    }
+  }
+
+  function lookup(forceWord, isCorrection) {
+    var word = (forceWord || wordInput.value || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (!word) { wordInput.focus(); return; }
+    if (/[^a-z'’ -]/.test(word) || !/[a-z]/.test(word)) { setStatus("Enter an English word or short phrase (letters only).", "err"); return; }
+    if (word.split(" ").length > 4) { setStatus("That’s a bit long - try a single word or a 2-4 word phrase.", "err"); return; }
+    lookupBtn.disabled = true;
+    setStatus((isCorrection ? "Trying the closest match, “" + word + "” …" : "Looking up “" + word + "” …"), "info");
+
+    var theEntry = null;
+    api("GET", "/lookup?word=" + encodeURIComponent(word))
+      .then(function (entry) {
+        theEntry = entry;
+        if (entry && entry.correctedFrom) { word = entry.word; wordInput.value = entry.word; isCorrection = true; }
+        recordHistory(entry);
+        openModal(entry);
+        setStatus("Fetching an image for “" + word + "” …", "info");
+        return fetchImage(word);
+      })
+      .then(function (img) {
+        if (!theEntry) return;
+        if (img) { theEntry.image = img.url; theEntry.imageCredit = img.credit; recordHistory(theEntry); }
+        if (current && current.word === theEntry.word) renderModal(current);
+        var note = "";
+        if (theEntry.aiDefined) {
+          note = "No dictionary entry for “" + word + "” - this definition came from AI, not Wiktionary. ";
+        } else if (theEntry.combined && theEntry.combinedFrom && theEntry.combinedFrom.length) {
+          note = "No fixed dictionary entry for “" + word + "”. Showing " +
+            (theEntry.combinedFrom.length > 1 ? "its key words: " + theEntry.combinedFrom.join(", ") : "its key word, “" + theEntry.combinedFrom[0] + "”") + ". ";
+        } else if (theEntry.inflectionOf) {
+          note = "“" + word + "” is a form of “" + theEntry.inflectionOf + "”. Showing what it means. ";
+        } else if (isCorrection) {
+          note = "Showing “" + word + "” (closest match to what you typed). ";
+        }
+        var stale = theEntry.stale ? " (dictionaries are down, this is a cached copy)" : theEntry.cached ? " (from cache)" : "";
+        var cta = hasCard(theEntry.word) ? "You already have “" + theEntry.word + "” saved in My Cards." : "Add it as a flashcard, or just close.";
+        setStatus(note + cta + " It’s in your History either way." + stale, "ok");
+      })
+      .catch(function (e) {
+        if (e.status === 401) { setStatus("Your session expired - reload the page and sign in again.", "err"); return; }
+        if (e.status === 400) { setStatus("Enter an English word or short phrase (letters only).", "err"); return; }
+        var down = "Both dictionaries are unreachable right now (the Free Dictionary API has frequent outages). Try again in a minute.";
+        if (e.status === 404 || e.status === 502) {
+          if (isCorrection || / /.test(word)) {
+            setStatus(e.status === 404
+              ? (/ /.test(word) ? "No dictionary entry for “" + word + "”. Try a single word." : "No dictionary entry found for “" + word + "”. Check the spelling.")
+              : down, "err");
+            return;
+          }
+          setStatus("No entry for “" + word + "” - looking for the closest word …", "info");
+          api("GET", "/suggest?word=" + encodeURIComponent(word)).then(function (r) {
+            if (r && r.word) { wordInput.value = r.word; lookup(r.word, true); }
+            else if (e.status === 502) setStatus(down, "err");
+            else setStatus("No entry found for “" + word + "”, and no close match. Check the spelling.", "err");
+          }).catch(function () {
+            setStatus(e.status === 502 ? down : "No entry found for “" + word + "”.", "err");
+          });
+          return;
+        }
+        setStatus("Something went wrong looking that up. Try again.", "err");
+      })
+      .finally(function () { lookupBtn.disabled = false; });
+  }
+
+  function recordHistory(entry) {
+    var rec = {
+      word: entry.word, phonetic: entry.phonetic || "", audio: entry.audio || "",
+      meanings: entry.meanings, examples: entry.examples || [],
+      image: entry.image || "", imageCredit: entry.imageCredit || "",
+      source: entry.source || "", at: new Date().toISOString()
+    };
+    history = history.filter(function (h) { return h.word !== rec.word; });
+    history.unshift(rec);
+    if (history.length > HIST_MAX) history = history.slice(0, HIST_MAX);
+    pushHistory(rec);
+    renderHistory();
+    updateCounts();
+  }
+  function renderHistory() {
+    if (!histList) return;
+    var q = (histFilter.value || "").trim().toLowerCase();
+    var list = q ? history.filter(function (h) { return h.word.indexOf(q) !== -1; }) : history;
+    histList.innerHTML = list.map(function (h) {
+      var badge = hasCard(h.word) ? '<span class="hist-badge">saved</span>' : "";
+      return '<div class="hist-row" data-word="' + esc(h.word) + '">' +
+        '<div class="hist-main"><span class="hist-word">' + esc(h.word) + '</span>' +
+        '<span class="hist-snippet">' + esc(firstDefinition(h) || "-") + "</span></div>" +
+        '<div class="hist-meta">' + badge + '<span class="hist-date">' + esc(fmtDate(h.at)) + "</span>" +
+        '<button class="hist-del" title="Remove from history" data-histdel="' + esc(h.word) + '">✕</button></div></div>';
+    }).join("");
+    histEmpty.style.display = history.length ? "none" : "block";
+    if (history.length && !list.length) { histEmpty.style.display = "block"; histEmpty.textContent = "No looked-up words match “" + q + "”."; }
+    else if (!history.length) { histEmpty.textContent = "No lookups yet. Every word you look up is logged here, saved as a card or not."; }
+  }
+
+  function openModal(entry) {
+    current = entry;
+    renderModal(entry);
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    document.addEventListener("keydown", onModalKey);
+  }
+  function renderModal(entry) {
+    mvWord.textContent = entry.word;
+    mvPhon.textContent = entry.phonetic || "";
+    mvDefs.innerHTML = entryBodyHTML(entry);
+    if (entry.source) { mvSrc.textContent = entry.source; mvSrc.style.display = ""; } else mvSrc.style.display = "none";
+    mvAudio.style.display = "inline-flex";
+    mvAudio.onclick = function () { speak(entry.word, entry.audio); };
+    if (entry.image) {
+      mvImg.src = entry.image; mvImg.alt = entry.word; mvImgCredit.textContent = entry.imageCredit || "";
+      mvImgWrap.style.display = "block"; mvBody.className = "mv-body has-img"; mvToggleImg.style.display = "";
+    } else {
+      mvImgWrap.style.display = "none"; mvBody.className = "mv-body"; mvToggleImg.style.display = "none";
+    }
+    var already = hasCard(entry.word);
+    mvSave.textContent = already ? "Already in My Cards ✓" : "Add as flashcard";
+    mvSave.disabled = already;
+    mvSave.title = already ? "You already have this word saved. Open My Cards to view, tag, or delete it." : "";
+  }
+  function closeModal() {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+    document.removeEventListener("keydown", onModalKey);
+    current = null;
+  }
+  function onModalKey(e) { if (e.key === "Escape") closeModal(); }
+
+  var confirmResolve = null;
+  function confirmDialog(title, body, okLabel) {
+    confirmTitle.textContent = title;
+    confirmBody.textContent = body;
+    confirmOkBtn.textContent = okLabel || "Delete";
+    confirmOverlay.classList.add("show");
+    confirmOverlay.setAttribute("aria-hidden", "false");
+    document.addEventListener("keydown", onConfirmKey);
+    return new Promise(function (resolve) { confirmResolve = resolve; });
+  }
+  function closeConfirm(result) {
+    confirmOverlay.classList.remove("show");
+    confirmOverlay.setAttribute("aria-hidden", "true");
+    document.removeEventListener("keydown", onConfirmKey);
+    if (confirmResolve) { var r = confirmResolve; confirmResolve = null; r(result); }
+  }
+  function onConfirmKey(e) { if (e.key === "Escape") closeConfirm(false); }
+
+  function openCardView(id) {
+    var card = cards.find(function (c) { return c.id === id; });
+    if (!card) return;
+    cardViewInner.innerHTML = cardFaceHTML(card, true) + tagEditorHTML(card);
+    cardViewOverlay.classList.add("show");
+    cardViewOverlay.setAttribute("aria-hidden", "false");
+    document.addEventListener("keydown", onCardViewKey);
+  }
+  function tagEditorHTML(card) {
+    var tags = card.tags || [];
+    return '<div class="tag-editor" data-tagcard="' + esc(card.id) + '">' +
+      '<div class="tag-editor-label">Tags</div>' +
+      '<div class="tag-list">' +
+        tags.map(function (t) {
+          return '<span class="tag-chip">' + esc(t) +
+            '<button class="tag-x" data-tagdel="' + esc(t) + '" title="Remove tag" aria-label="Remove tag">×</button></span>';
+        }).join("") +
+        '<input class="tag-add" type="text" placeholder="add tag…" maxlength="24" autocomplete="off" autocapitalize="none" />' +
+      "</div></div>";
+  }
+  function normTag(raw) {
+    return String(raw || "").trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "").slice(0, 24);
+  }
+  function setCardTags(id, tags) {
+    var card = cards.find(function (c) { return c.id === id; });
+    if (!card) return;
+    var clean = [];
+    (tags || []).forEach(function (t) { t = normTag(t); if (t && clean.indexOf(t) === -1) clean.push(t); });
+    card.tags = clean.slice(0, 10);
+    pushCard(card);
+    renderGrid(); renderTagFilter();
+  }
+  function closeCardView() {
+    cardViewOverlay.classList.remove("show");
+    cardViewOverlay.setAttribute("aria-hidden", "true");
+    cardViewInner.innerHTML = "";
+    document.removeEventListener("keydown", onCardViewKey);
+  }
+  function onCardViewKey(e) { if (e.key === "Escape") closeCardView(); }
+
+  function cardFaceHTML(card, big) {
+    var thumb = card.image
+      ? '<div class="thumb-wrap"><img class="thumb" src="' + esc(card.image) + '" alt="' + esc(card.word) + '" loading="lazy" />' +
+        (big ? "" : '<button class="thumb-del" title="Remove image from this card" data-imgdel="' + esc(card.id) + '">✕</button>') + "</div>"
+      : "";
+    var phon = card.phonetic ? '<div class="phon">' + esc(card.phonetic) + "</div>" : "";
+    var audioBtn = '<button class="audio-btn card-audio" title="Hear pronunciation" data-say-word="' + esc(card.word) + '">🔊</button>';
+    var tagRow = (card.tags && card.tags.length)
+      ? '<div class="card-tags">' + card.tags.map(function (t) { return '<span class="t">' + esc(t) + "</span>"; }).join("") + "</div>"
+      : "";
+    var front = '<div class="face front"><h3>' + esc(card.word) + "</h3>" + phon + audioBtn + "</div>";
+    var back = '<div class="face back"><div class="back-word">' + esc(card.word) + audioBtn + "</div>" +
+      thumb + '<div class="scroll">' + entryBodyHTML(card) + tagRow + "</div></div>";
+    if (big) {
+      return '<div class="flip cv-flip" data-id="' + esc(card.id) + '">' +
+        '<div class="flip-inner">' + front + back + '</div><span class="flip-tag">tap to flip</span></div>';
+    }
+    return '<div class="flip" data-id="' + esc(card.id) + '">' +
+      '<button class="card-del" title="Delete this card" data-del="' + esc(card.id) + '">✕</button>' +
+      '<div class="card-check" data-check="' + esc(card.id) + '"></div>' +
+      '<div class="flip-inner">' + front + back + '</div>' +
+      '<button class="card-view" data-viewcard="' + esc(card.id) + '">View card</button></div>';
+  }
+  var activeTag = "";
+  function cardMatchesFilter(c) {
+    if (activeTag && (c.tags || []).indexOf(activeTag) === -1) return false;
+    var q = (filterInput.value || "").trim().toLowerCase();
+    if (!q) return true;
+    return c.word.indexOf(q) !== -1 || (c.tags || []).some(function (t) { return t.indexOf(q) !== -1; });
+  }
+  function visibleCards() { return cards.filter(cardMatchesFilter); }
+  function allTags() {
+    var s = {};
+    cards.forEach(function (c) { (c.tags || []).forEach(function (t) { s[t] = 1; }); });
+    return Object.keys(s).sort();
+  }
+  function renderTagFilter() {
+    var el = $("tagFilter"); if (!el) return;
+    var tags = allTags();
+    if (activeTag && tags.indexOf(activeTag) === -1) activeTag = "";
+    if (!tags.length) { el.innerHTML = ""; el.style.display = "none"; return; }
+    el.style.display = "flex";
+    el.innerHTML = '<button class="tag-pill' + (activeTag === "" ? " on" : "") + '" data-tag="">All</button>' +
+      tags.map(function (t) {
+        return '<button class="tag-pill' + (activeTag === t ? " on" : "") + '" data-tag="' + esc(t) + '">' + esc(t) + "</button>";
+      }).join("");
+  }
+  function updateSelectUI() {
+    var n = Object.keys(selectedIds).length;
+    selectCount.textContent = n + " selected";
+    deleteSelectedBtn.disabled = !n;
+    var list = visibleCards();
+    selectAllBtn.textContent = (list.length && list.every(function (c) { return selectedIds[c.id]; })) ? "Deselect all" : "Select all";
+  }
+  function setSelectMode(on) {
+    selectMode = on;
+    selectedIds = {};
+    grid.classList.toggle("selecting", on);
+    selectModeBtn.textContent = on ? "Cancel" : "Select";
+    selectAllBtn.style.display = on ? "inline-block" : "none";
+    deleteSelectedBtn.style.display = on ? "inline-block" : "none";
+    selectCount.style.display = on ? "inline-block" : "none";
+    flipAllBtn.style.display = on ? "none" : "inline-block";
+    clearAllBtn.style.display = on ? "none" : "inline-block";
+    applySelectionClasses();
+    updateSelectUI();
+  }
+  function toggleSelectCard(id, flipEl) {
+    if (selectedIds[id]) delete selectedIds[id]; else selectedIds[id] = true;
+    if (flipEl) flipEl.classList.toggle("selected", !!selectedIds[id]);
+    updateSelectUI();
+  }
+  function applySelectionClasses() {
+    Array.prototype.forEach.call(grid.querySelectorAll(".flip"), function (f) {
+      f.classList.toggle("selected", !!selectedIds[f.getAttribute("data-id")]);
+    });
+  }
+  function renderGrid() {
+    if (!grid) return;
+    renderTagFilter();
+    var list = visibleCards();
+    grid.innerHTML = list.map(function (c) { return cardFaceHTML(c); }).join("");
+    emptyState.style.display = cards.length ? "none" : "block";
+    if (cards.length && !list.length) {
+      emptyState.style.display = "block";
+      emptyState.textContent = activeTag ? "No saved words tagged “" + activeTag + "”." : "No saved words match your filter.";
+    } else if (!cards.length) {
+      emptyState.innerHTML = "No flashcards yet. Add one from the <strong>Add Card</strong> tab.";
+    }
+    if (selectMode) { grid.classList.add("selecting"); applySelectionClasses(); updateSelectUI(); }
+  }
+
+  function csvCell(s) {
+    s = String(s == null ? "" : s);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function exportCsv() {
+    if (!cards.length) { setStatus("You have no cards to export yet.", "err"); return; }
+    var rows = [["word", "definitions", "examples", "tags", "phonetic", "source"]];
+    cards.forEach(function (c) {
+      rows.push([
+        c.word,
+        (c.meanings || []).map(function (m) { return (m.partOfSpeech ? m.partOfSpeech + ": " : "") + (m.definition || ""); }).join(" | "),
+        (c.examples || []).join(" | "),
+        (c.tags || []).join(" "),
+        c.phonetic || "", c.source || ""
+      ]);
+    });
+    var csv = rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "flashkey-cards-" + todayStr() + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+    setStatus("Exported " + cards.length + " card" + (cards.length === 1 ? "" : "s") + " to CSV.", "ok");
+  }
+  function parseWordList(text) {
+    text = String(text || "").trim();
+    var raw;
+    if (text.indexOf("\n") === -1 && text.indexOf(",") !== -1) {
+      raw = text.split(",");
+    } else {
+      raw = text.split(/\r?\n/).map(function (ln, i) {
+        var f = ln.split(",")[0].trim().replace(/^"|"$/g, "");
+        return (i === 0 && /^word$/i.test(f)) ? "" : f;
+      });
+    }
+    var out = [];
+    raw.forEach(function (w) {
+      w = w.trim().toLowerCase();
+      if (w && /^[a-z][a-z'’ -]{0,39}$/.test(w)) out.push(w);
+    });
+    return uniqStrings(out);
+  }
+  function openImportModal() {
+    $("importListMsg").textContent = "";
+    $("importOverlay").classList.add("show");
+    $("importOverlay").setAttribute("aria-hidden", "false");
+    setTimeout(function () { $("importListText").focus(); }, 30);
+  }
+  function closeImportModal() {
+    if (document.activeElement && $("importOverlay").contains(document.activeElement)) document.activeElement.blur();
+    $("importOverlay").classList.remove("show");
+    $("importOverlay").setAttribute("aria-hidden", "true");
+  }
+  function runImportList() {
+    var words = parseWordList($("importListText").value);
+    var tag = normTag($("importListTag").value);
+    var msg = $("importListMsg");
+    if (!words.length) { msg.textContent = "No valid words found. Letters only, one per line or comma-separated."; return; }
+    var fresh = words.filter(function (w) { return !hasCard(w); });
+    var already = words.length - fresh.length;
+    if (!fresh.length) { msg.textContent = "All " + words.length + " word" + (words.length === 1 ? " is" : "s are") + " already saved."; return; }
+    $("importListRun").disabled = true;
+    var added = 0, failed = 0, done = 0;
+    var queue = fresh.slice();
+    function tick() {
+      msg.textContent = "Looking up " + done + " / " + fresh.length + "…  (" + added + " added" + (failed ? ", " + failed + " not found" : "") + ")";
+    }
+    tick();
+    function next() {
+      if (!queue.length) return Promise.resolve();
+      var w = queue.shift();
+      return api("GET", "/lookup?word=" + encodeURIComponent(w))
+        .then(function (entry) {
+          if (!entry || entry.error || !entry.meanings || !entry.meanings.length) { failed++; return; }
+          if (hasCard(entry.word)) return;
+          var card = {
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+            word: entry.word, phonetic: entry.phonetic || "", audio: entry.audio || "",
+            meanings: entry.meanings, examples: entry.examples || [],
+            image: "", imageCredit: "", source: entry.source || "",
+            tags: tag ? [tag] : [], createdAt: new Date().toISOString()
+          };
+          cards.unshift(card); added++;
+          return pushCard(card);
+        })
+        .catch(function () { failed++; })
+        .then(function () { done++; tick(); return next(); });
+    }
+    var lanes = [];
+    for (var i = 0; i < 3; i++) lanes.push(next());
+    Promise.all(lanes).then(function () {
+      $("importListRun").disabled = false;
+      msg.textContent = "Done. Added " + added + " card" + (added === 1 ? "" : "s") +
+        (already ? ", skipped " + already + " already saved" : "") +
+        (failed ? ", " + failed + " not found" : "") + ".";
+      renderGrid(); renderHistory(); updateCounts(); refreshQuizIntro(); renderSynCards();
+      if (added) $("importListText").value = "";
+    });
+  }
+
+  function synSetStatus(msg, kind) { synStatus.textContent = msg || ""; synStatus.className = "status " + (msg ? "show " : "") + (kind || "info"); }
+  function renderSynCards() {
+    if (!synCards) return;
+    var words = cards.map(function (c) { return c.word; })
+      .filter(function (w, i, a) { return w && a.indexOf(w) === i; })
+      .sort();
+    if (!words.length) { synCards.innerHTML = ""; return; }
+    synCards.innerHTML =
+      '<label class="syn-cards-label" for="synCardPick">Check one from your cards</label>' +
+      '<select id="synCardPick" class="syn-card-pick">' +
+        '<option value="">Pick a saved word… (' + words.length + ')</option>' +
+        words.map(function (w) { return '<option value="' + esc(w) + '">' + esc(w) + "</option>"; }).join("") +
+      "</select>";
+    $("synCardPick").addEventListener("change", function () {
+      var w = this.value;
+      this.selectedIndex = 0;
+      if (w) { synInput.value = w; checkSyn(w); }
+    });
+  }
+  function checkSyn(forceWord) {
+    var word = (forceWord || synInput.value || "").trim().toLowerCase();
+    if (!word) { synInput.focus(); return; }
+    if (/[^a-z'’ -]/.test(word)) { synSetStatus("Enter a word (letters only).", "err"); return; }
+    synInput.value = word;
+    synBtn.disabled = true;
+    synSetStatus("Checking “" + word + "” …", "info");
+    synResult.innerHTML = "";
+    api("GET", "/synonyms?word=" + encodeURIComponent(word))
+      .then(function (res) {
+        var syn = res.synonyms || [], ant = res.antonyms || [], ex = res.examples || [];
+        var typed = word;
+        if (res.correctedFrom) { word = res.word || word; synInput.value = word; }
+        if (!syn.length && !ant.length && !ex.length) { synSetStatus("Nothing found for “" + word + "”. Check the spelling.", "err"); return; }
+        synSetStatus(
+          res.correctedFrom ? "Showing “" + word + "” (closest match to “" + typed + "”)."
+          : res.approx ? "No exact synonyms for “" + word + "” - showing the closest related words."
+          : "",
+          res.correctedFrom ? "ok" : "info");
+        var chip = function (w, cls) { return '<button class="chip ' + (cls || "") + '" data-syn="' + esc(w) + '">' + esc(w) + "</button>"; };
+        var html = '<div class="syn-word">' + esc(word) + "</div>";
+        html += '<div class="syn-group"><h4>' + (res.approx ? "Related words" : "Synonyms") + "</h4>" +
+          (syn.length ? '<div class="chips">' + syn.map(function (w) { return chip(w); }).join("") + "</div>" : '<div class="syn-none">No synonyms found.</div>') + "</div>";
+        html += '<div class="syn-group"><h4>Antonyms</h4>' +
+          (ant.length ? '<div class="chips">' + ant.map(function (w) { return chip(w, "ant"); }).join("") + "</div>" : '<div class="syn-none">No antonyms found.</div>') + "</div>";
+        html += '<div class="syn-group"><h4>Example sentences</h4>';
+        html += ex.length
+          ? '<ul class="ex-list">' + ex.map(function (s) { return "<li><span>" + esc(s) + '</span><button class="ex-say" data-say="' + esc(s) + '">🔊</button></li>'; }).join("") + "</ul>"
+          : '<div class="syn-none">No example sentences found.</div>';
+        html += "</div>";
+        synResult.innerHTML = html;
+      })
+      .catch(function (e) { synSetStatus(e.status === 401 ? "Session expired - reload." : "Something went wrong. Try again.", "err"); })
+      .finally(function () { synBtn.disabled = false; });
+  }
+
+  var DAY_MS = 86400000;
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function srsReviewable(c) { return !!firstDefinition(c); }
+
+  function srsSchedule(card, rating) {
+    var s = card.srs || { ease: 2.5, interval: 0, reps: 0, lapses: 0 };
+    var ease = s.ease || 2.5, interval = s.interval || 0, reps = s.reps || 0, lapses = s.lapses || 0;
+    var now = Date.now(), dueMs;
+    if (rating === "again") {
+      ease = Math.max(1.3, ease - 0.2); lapses++; reps = 0; interval = 0;
+      dueMs = now + 10 * 60000;
+    } else if (rating === "hard") {
+      ease = Math.max(1.3, ease - 0.15);
+      interval = reps === 0 ? 1 : Math.max(1, Math.round((interval || 1) * 1.2));
+      reps++; dueMs = now + interval * DAY_MS;
+    } else if (rating === "good") {
+      interval = reps === 0 ? 1 : reps === 1 ? 3 : Math.round((interval || 1) * ease);
+      reps++; dueMs = now + interval * DAY_MS;
+    } else {
+      ease += 0.15;
+      interval = reps === 0 ? 4 : Math.round((interval || 1) * ease * 1.3);
+      reps++; dueMs = now + interval * DAY_MS;
+    }
+    interval = Math.min(interval, 365);
+    card.srs = {
+      ease: Math.round(ease * 100) / 100, interval: interval, reps: reps, lapses: lapses,
+      due: new Date(dueMs).toISOString(), last: new Date(now).toISOString()
+    };
+    return card.srs;
+  }
+  function srsPreview(card, rating) {
+    var clone = { srs: card.srs ? JSON.parse(JSON.stringify(card.srs)) : null };
+    srsSchedule(clone, rating);
+    if (rating === "again") return "<10m";
+    var d = clone.srs.interval;
+    if (d <= 1) return "1d";
+    if (d < 30) return d + "d";
+    if (d < 365) return Math.round(d / 30) + "mo";
+    return (Math.round(d / 36.5) / 10) + "y";
+  }
+  function srsBuckets() {
+    var now = Date.now(), due = [], fresh = [];
+    cards.forEach(function (c) {
+      if (!srsReviewable(c)) return;
+      if (c.srs && c.srs.due) { if (Date.parse(c.srs.due) <= now) due.push(c); }
+      else fresh.push(c);
+    });
+    var introToday = (quiz.srs.introDay === todayStr()) ? (quiz.srs.introCount || 0) : 0;
+    var budget = Math.max(0, (quiz.srs.newPerDay || 0) - introToday);
+    fresh.sort(function (a, b) { return (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0); });
+    return { due: due, fresh: fresh.slice(0, budget), freshTotal: fresh.length };
+  }
+  function srsNoteIntro() {
+    var t = todayStr();
+    if (quiz.srs.introDay !== t) { quiz.srs.introDay = t; quiz.srs.introCount = 0; }
+    quiz.srs.introCount++;
+  }
+
+  function srsToIntro() {
+    srsSession = null;
+    $("srsPlay").style.display = "none";
+    $("srsDone").style.display = "none";
+    $("srsIntro").style.display = "block";
+    renderSrsIntro();
+  }
+  function renderSrsIntro() {
+    if (!$("srsStats")) return;
+    var np = $("srsNewPerDay");
+    if (np && document.activeElement !== np) np.value = quiz.srs.newPerDay;
+    var b = srsBuckets();
+    var scheduled = cards.filter(function (c) { return srsReviewable(c) && c.srs && c.srs.reps; }).length;
+    $("srsStats").innerHTML = [
+      ["Due now", b.due.length], ["New today", b.fresh.length],
+      ["Learning", scheduled], ["Cards total", cards.filter(srsReviewable).length]
+    ].map(function (r) { return '<span class="qstat"><b>' + r[1] + "</b> " + r[0] + "</span>"; }).join("");
+    var total = b.due.length + b.fresh.length;
+    var canStart = total > 0;
+    $("srsStartBtn").style.display = canStart ? "inline-block" : "none";
+    var empty = $("srsEmpty");
+    empty.style.display = canStart ? "none" : "block";
+    if (!canStart) {
+      empty.textContent = !cards.filter(srsReviewable).length
+        ? "Add some flashcards first, then come back to review them on a schedule."
+        : b.freshTotal > 0
+          ? "All caught up for today. " + b.freshTotal + " new card" + (b.freshTotal === 1 ? "" : "s") + " waiting - raise the daily limit below to pull some in now."
+          : "Nothing due right now. Come back later and your scheduled cards will be here.";
+    }
+  }
+  function startSrs() {
+    var b = srsBuckets();
+    var queue = shuffle(b.due).concat(b.fresh);
+    if (!queue.length) return;
+    var newIds = {};
+    b.fresh.forEach(function (c) { newIds[c.id] = 1; });
+    srsSession = { queue: queue, i: 0, revealed: false, reviewed: 0, again: 0, total: queue.length, newIds: newIds };
+    $("srsIntro").style.display = "none";
+    $("srsDone").style.display = "none";
+    $("srsPlay").style.display = "block";
+    srsShow();
+  }
+  function srsShow() {
+    var s = srsSession;
+    if (!s || s.i >= s.queue.length) return srsFinish();
+    var card = s.queue[s.i];
+    s.revealed = false;
+    var isNew = !(card.srs && card.srs.reps);
+    $("srsProgress").textContent = "Card " + (s.i + 1) + " of " + s.queue.length + (isNew ? "  ·  new" : "");
+    $("srsPhase").textContent = isNew ? "New word - recall or reveal" : "Recall the meaning";
+    var phon = card.phonetic ? '<span class="srs-phon">' + esc(card.phonetic) + "</span>" : "";
+    $("srsPrompt").innerHTML = esc(card.word) +
+      '<button class="audio-btn" title="Hear pronunciation" data-say-word="' + esc(card.word) + '">🔊</button>' + phon;
+    var ans = $("srsAnswer");
+    ans.innerHTML = entryBodyHTML(card);
+    ans.hidden = true;
+    $("srsRevealBtn").style.display = "inline-block";
+    $("srsGrades").hidden = true;
+  }
+  function srsReveal() {
+    var s = srsSession;
+    if (!s || s.revealed) return;
+    s.revealed = true;
+    $("srsAnswer").hidden = false;
+    $("srsRevealBtn").style.display = "none";
+    var card = s.queue[s.i];
+    $("srsIvAgain").textContent = srsPreview(card, "again");
+    $("srsIvHard").textContent = srsPreview(card, "hard");
+    $("srsIvGood").textContent = srsPreview(card, "good");
+    $("srsIvEasy").textContent = srsPreview(card, "easy");
+    $("srsGrades").hidden = false;
+  }
+  function srsGrade(rating) {
+    var s = srsSession;
+    if (!s || !s.revealed) return;
+    var card = s.queue[s.i];
+    srsSchedule(card, rating);
+    if (s.newIds[card.id]) { srsNoteIntro(); delete s.newIds[card.id]; }
+    s.reviewed++;
+    quiz.srs.reviews = (quiz.srs.reviews || 0) + 1;
+    pushCard(card);
+    pushQuiz();
+    activityBump({ srs_reviews: 1 });
+    if (rating === "again") { s.again++; s.queue.push(card); }
+    s.i++;
+    updateCounts();
+    srsShow();
+  }
+  function srsFinish() {
+    var s = srsSession; srsSession = null;
+    $("srsPlay").style.display = "none";
+    $("srsDone").style.display = "block";
+    $("srsScore").textContent = (s ? s.reviewed : 0) + " review" + (s && s.reviewed === 1 ? "" : "s") + " done";
+    var b = srsBuckets();
+    var left = b.due.length + b.fresh.length;
+    $("srsDoneNote").textContent = left > 0
+      ? left + " more waiting - keep going or come back later."
+      : (s && s.again ? "You hit Again " + s.again + " time" + (s.again === 1 ? "" : "s") + " - those come back soon. " : "") + "Nothing else due. Nice work.";
+    updateCounts();
+    renderProfile();
+  }
+
+  function cardExamples(card) {
+    var re = wordRegex(card.word);
+    return (card.examples || []).filter(function (s) { return re.test(s); });
+  }
+  function eligibleCards() { return cards.filter(function (c) { return firstDefinition(c); }); }
+
+  function refreshQuizIntro() {
+    if (!quizStatsEl) return;
+    var pool = eligibleCards();
+    var locked = pool.length < 4;
+    quizLocked.style.display = locked ? "block" : "none";
+    quizStartBtn.style.display = locked ? "none" : "inline-block";
+    var practised = Object.keys(quiz.stats).length;
+    var cleared = Object.keys(quiz.stats).filter(function (w) { return quiz.stats[w].everCleared; }).length;
+    var acc = quiz.totalAnswers ? Math.round(100 * quiz.totalCorrect / quiz.totalAnswers) : 0;
+    quizStatsEl.innerHTML = [
+      ["Saved words", cards.length], ["Practised", practised], ["Cleared", cleared],
+      ["Quizzes done", quiz.sessions], ["Accuracy", (quiz.totalAnswers ? acc + "%" : "-")]
+    ].map(function (r) { return '<span class="qstat"><b>' + r[1] + "</b> " + r[0] + "</span>"; }).join("");
+  }
+
+  function pickQuizWords() {
+    var pool = eligibleCards();
+    var qc = quiz.quizCount;
+    var scored = pool.map(function (c) {
+      var s = quiz.stats[c.word] || { seen: 0, correct: 0, wrong: 0, snoozeUntil: 0, everCleared: false };
+      var snoozed = (s.snoozeUntil || 0) > qc;
+      var weight = 1 + (s.wrong || 0) * 4 + Math.max(0, (s.seen || 0) - (s.correct || 0)) + Math.random() * 2;
+      if (s.everCleared) weight -= 2;
+      if (snoozed) weight -= 100;
+      return { card: c, weight: weight, snoozed: snoozed };
+    });
+    var active = scored.filter(function (x) { return !x.snoozed; });
+    var use = active.length >= Math.min(4, pool.length) ? active : scored;
+    use.sort(function (a, b) { return b.weight - a.weight; });
+    return use.slice(0, Math.min(QN, use.length)).map(function (x) { return x.card; });
+  }
+
+  function makeQuestion(card) {
+    var others = cards.filter(function (c) { return c.word !== card.word; });
+    var def = firstDefinition(card);
+    var exs = cardExamples(card);
+    var types = ["word-to-def", "def-to-word"];
+    if (exs.length) { types.push("fill-blank"); types.push("usage-tf"); }
+    var type = types[Math.floor(Math.random() * types.length)];
+
+    if (type === "word-to-def") {
+      var wrongDefs = sample(others.map(firstDefinition).filter(function (d) { return d && d !== def; }), 3);
+      if (wrongDefs.length < 3) return makeQuestion2(card, "def-to-word");
+      return { word: card.word, type: "Definition", q: 'What does <span class="qword">' + esc(card.word) + "</span> mean?", options: shuffle([def].concat(wrongDefs)), answer: def };
+    }
+    if (type === "def-to-word") {
+      var wrongWords = sample(others.map(function (c) { return c.word; }), 3);
+      if (wrongWords.length < 3) return makeQuestion2(card, "word-to-def");
+      return { word: card.word, type: "Definition", q: "Which word means: <em>“" + esc(def) + "”</em>?", options: shuffle([card.word].concat(wrongWords)), answer: card.word };
+    }
+    if (type === "fill-blank") {
+      var sent = exs[Math.floor(Math.random() * exs.length)];
+      var blanked = sent.replace(wholeWordRegex(card.word), "_____");
+      if (blanked === sent) return makeQuestion2(card, "word-to-def");
+      var ww = sample(others.map(function (c) { return c.word; }), 3);
+      if (ww.length < 3) return makeQuestion2(card, "word-to-def");
+      return { word: card.word, type: "Word in a sentence", q: "Fill the blank:<br><em>“" + esc(blanked) + "”</em>", options: shuffle([card.word].concat(ww)), answer: card.word };
+    }
+    var isReal = Math.random() < 0.5;
+    var sentence, correctAns;
+    if (isReal) { sentence = exs[Math.floor(Math.random() * exs.length)]; correctAns = "Yes"; }
+    else {
+      var donors = others.filter(function (c) { return cardExamples(c).length; });
+      if (!donors.length) { sentence = exs[Math.floor(Math.random() * exs.length)]; correctAns = "Yes"; }
+      else {
+        var donor = donors[Math.floor(Math.random() * donors.length)];
+        sentence = cardExamples(donor)[0].replace(wholeWordRegex(donor.word), card.word);
+        correctAns = "No";
+      }
+    }
+    return {
+      word: card.word, type: "Correct usage?",
+      q: 'Is this a natural, correct use of <span class="qword">' + esc(card.word) + "</span>?<br><em>“" + esc(sentence) + "”</em>",
+      options: ["Yes", "No"], answer: correctAns,
+      note: correctAns === "No" ? "That sentence was built from another word - it doesn’t fit here." : "Yes - that’s a real example sentence."
+    };
+  }
+  function makeQuestion2(card, type) {
+    var others = cards.filter(function (c) { return c.word !== card.word; });
+    var def = firstDefinition(card);
+    if (type === "word-to-def") {
+      var wrongDefs = sample(others.map(firstDefinition).filter(function (d) { return d && d !== def; }), 3);
+      while (wrongDefs.length < 3) wrongDefs.push("(no other definition available)");
+      return { word: card.word, type: "Definition", q: 'What does <span class="qword">' + esc(card.word) + "</span> mean?", options: shuffle([def].concat(wrongDefs)), answer: def };
+    }
+    var wrongWords = sample(others.map(function (c) { return c.word; }), 3);
+    while (wrongWords.length < 3) wrongWords.push("-");
+    return { word: card.word, type: "Definition", q: "Which word means: <em>“" + esc(def) + "”</em>?", options: shuffle([card.word].concat(wrongWords)), answer: card.word };
+  }
+
+  function startQuiz() {
+    var words = pickQuizWords();
+    if (words.length < 1) return;
+    qSession = { questions: words.map(function (c) { return makeQuestion(c); }), i: 0, correct: 0, results: [] };
+    quizIntro.style.display = "none";
+    quizDone.style.display = "none";
+    quizPlay.style.display = "block";
+    showQuestion();
+  }
+  function showQuestion() {
+    var s = qSession, q = s.questions[s.i];
+    quizProgress.textContent = "Question " + (s.i + 1) + " of " + s.questions.length;
+    quizQType.textContent = q.type;
+    quizQuestion.innerHTML = q.q;
+    quizFeedback.textContent = ""; quizFeedback.className = "quiz-feedback";
+    quizNext.style.display = "none";
+    quizOptions.innerHTML = q.options.map(function (o) { return '<button class="quiz-opt" data-opt="' + esc(o) + '">' + esc(o) + "</button>"; }).join("");
+  }
+  function onQuizAnswer(e) {
+    var b = e.target.closest(".quiz-opt");
+    if (!b || !qSession) return;
+    var s = qSession, q = s.questions[s.i];
+    var chosen = b.getAttribute("data-opt");
+    var right = chosen === q.answer;
+    Array.prototype.forEach.call(quizOptions.children, function (el) {
+      el.disabled = true;
+      var v = el.getAttribute("data-opt");
+      if (v === q.answer) el.classList.add("correct");
+      else if (v === chosen) el.classList.add("wrong");
+    });
+    if (right) { s.correct++; quizFeedback.textContent = "Correct!"; quizFeedback.className = "quiz-feedback ok"; }
+    else {
+      quizFeedback.innerHTML = "Not quite - answer: <strong>" + esc(q.answer) + "</strong>" + (q.note ? '<span class="fb-note">' + esc(q.note) + "</span>" : "");
+      quizFeedback.className = "quiz-feedback no";
+    }
+    recordAnswer(q.word, right);
+    s.results.push({ word: q.word, right: right });
+    quizNext.style.display = "inline-block";
+    quizNext.textContent = s.i + 1 >= s.questions.length ? "See results" : "Next";
+  }
+  function recordAnswer(word, right) {
+    var st = wstat(word);
+    st.seen++; quiz.totalAnswers++;
+    if (right) {
+      st.correct++; st.streak++; quiz.totalCorrect++; quiz.curStreak++;
+      if (quiz.curStreak > quiz.bestStreak) quiz.bestStreak = quiz.curStreak;
+      if (st.streak >= 3) { st.snoozeUntil = quiz.quizCount + 3; st.everCleared = true; }
+    } else {
+      st.wrong++; st.streak = 0; st.snoozeUntil = 0; quiz.curStreak = 0;
+    }
+    pushQuiz();
+  }
+  function finishQuiz() {
+    var s = qSession;
+    quiz.quizCount++; quiz.sessions++;
+    pushQuiz();
+    quizPlay.style.display = "none";
+    quizDone.style.display = "block";
+    var pct = Math.round(100 * s.correct / s.questions.length);
+    quizScore.textContent = s.correct + " / " + s.questions.length + "  (" + pct + "%)";
+    var byWord = {};
+    s.results.forEach(function (r) { byWord[r.word] = byWord[r.word] || { r: 0, w: 0 }; if (r.right) byWord[r.word].r++; else byWord[r.word].w++; });
+    quizReview.innerHTML = Object.keys(byWord).map(function (w) {
+      var b = byWord[w], st = quiz.stats[w] || {};
+      var tag = st.everCleared && (st.snoozeUntil || 0) > quiz.quizCount ? " · cleared, resting" : (b.w ? " · keep practising" : "");
+      return '<div class="quiz-review-row"><span class="rw">' + esc(w) + '</span><span class="rs">' + b.r + " right / " + b.w + " wrong" + tag + "</span></div>";
+    }).join("");
+    refreshQuizIntro();
+    renderProfile();
+  }
+  function endToIntro() {
+    qSession = null;
+    quizPlay.style.display = "none";
+    quizDone.style.display = "none";
+    quizIntro.style.display = "block";
+    refreshQuizIntro();
+  }
+
+  var aiReady = false;
+  function loadAiStatus() {
+    api("GET", "/ai/status").then(function (r) {
+      aiReady = !!r.enabled;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-ai]"), function (b) {
+        b.disabled = !aiReady;
+        if (!aiReady) b.title = "Set GEMINI_API_KEY on the server to enable AI features";
+      });
+    }).catch(function () {});
+  }
+  function activityBump(patch) { api("POST", "/activity", { patch: patch }).catch(function () {}); }
+
+  var speakSessionsCache = null;
+  function renderProfile() {
+    if (!profGrid || !me) return;
+    profAvatar.textContent = (me.name || "?").slice(0, 1).toUpperCase();
+    profName.textContent = me.name;
+    profSince.textContent = "Member since " + fmtDate(me.createdAt) + " · " + me.email;
+    var practised = Object.keys(quiz.stats).length;
+    var cleared = Object.keys(quiz.stats).filter(function (w) { return quiz.stats[w].everCleared; }).length;
+    var acc = quiz.totalAnswers ? Math.round(100 * quiz.totalCorrect / quiz.totalAnswers) : 0;
+    var srsB = srsBuckets();
+    var stats = [
+      ["Words saved", cards.length, false],
+      ["Due for review", srsB.due.length + srsB.fresh.length, true],
+      ["Words cleared in quizzes", cleared, true],
+      ["Words practised", practised, false],
+      ["Quizzes completed", quiz.sessions, false],
+      ["Answer accuracy", quiz.totalAnswers ? acc + "%" : "-", false],
+      ["Best answer streak", quiz.bestStreak, false],
+      ["Speaking sessions", (speakSessionsCache || []).length, false],
+      ["Words in history", history.length, false]
+    ];
+    profGrid.innerHTML = stats.map(function (s) {
+      return '<div class="prof-stat' + (s[2] ? " hl" : "") + '"><div class="n">' + esc(String(s[1])) + '</div><div class="l">' + esc(s[0]) + "</div></div>";
+    }).join("");
+
+    api("GET", "/activity").then(function (r) {
+      var days = {};
+      (r.days || []).forEach(function (d) {
+        var t = 0; for (var k in d.counts) t += d.counts[k];
+        days[d.day] = t;
+      });
+      var cells = [], streak = 0, broke = false;
+      for (var i = 179; i >= 0; i--) {
+        var dt = new Date(); dt.setDate(dt.getDate() - i);
+        var key = dt.toISOString().slice(0, 10);
+        var n = days[key] || 0;
+        var lvl = n === 0 ? 0 : n < 5 ? 1 : n < 15 ? 2 : 3;
+        cells.push('<i class="l' + lvl + '" title="' + key + ": " + n + '"></i>');
+      }
+      for (var j = 0; j < 180 && !broke; j++) {
+        var d2 = new Date(); d2.setDate(d2.getDate() - j);
+        var k2 = d2.toISOString().slice(0, 10);
+        if (days[k2]) streak++;
+        else if (j > 0) broke = true;
+      }
+      $("profHeatmap").innerHTML = cells.join("");
+      $("profStreak").textContent = streak > 0 ? ("🔥 " + streak + "-day streak - keep it going.") : "Do anything today (add a word, quiz, write, speak) to start a streak.";
+    }).catch(function () {});
+
+    api("GET", "/speak-sessions").then(function (r) {
+      speakSessionsCache = r.sessions || [];
+      var withScore = speakSessionsCache.filter(function (s) { return s.score != null; }).slice(0, 20).reverse();
+      if (withScore.length) {
+        $("profFluencyPanel").style.display = "block";
+        $("profSpark").innerHTML = sparkHTML(withScore.map(function (s) { return s.score; }));
+        var last = withScore[withScore.length - 1].score;
+        var first = withScore[0].score;
+        $("profFluencyNote").textContent = "Latest fluency score " + last + "/100" + (withScore.length > 1 ? (" · " + (last - first >= 0 ? "+" : "") + (last - first) + " since your first tracked session") : "");
+      }
+    }).catch(function () {});
+  }
+  function sparkHTML(nums) {
+    if (!nums.length) return "";
+    var max = 100, min = Math.max(0, Math.min.apply(null, nums) - 10);
+    return nums.map(function (n, i) {
+      var h = Math.max(4, Math.round(100 * (n - min) / (max - min)));
+      return '<span' + (i === nums.length - 1 ? ' class="last"' : "") + ' style="height:' + h + '%" title="' + n + '"></span>';
+    }).join("");
+  }
+
+  var COMMON = ("the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us man find here thing tell very when much would say your world life still hand keep student never these seem might great same another begin while number part turn real leave " +
+    "put mean point often such next early become both little without last own under high left few during change against place move week course company system program question during work government number night point home water room mother area money story fact month lot right study book eye job word business issue side kind head house service friend father power hour game line end member law car city community name president team minute idea body information back parent face others level office door health person art war history party result morning reason research girl guy moment air teacher force education").split(" ").reduce(function (s, w) { s[w] = 1; return s; }, {});
+  var COMMON_EXTRA = ("became become policy considerable supporters government important different available possible probably actually especially certainly particular general public private social national local personal political economic several already perhaps together").split(" ").reduce(function (s, w) { s[w] = 1; return s; }, {});
+  function isAdvancedWord(w) {
+    w = w.toLowerCase().replace(/['’]s$/, "");
+    if (!/^[a-z][a-z-]{4,}$/.test(w)) return false;
+    var stem = w.replace(/(s|ed|ing|ly|es|d|ion|ment|ness|ered)$/, "");
+    if (COMMON[w] || COMMON[stem] || COMMON_EXTRA[w] || COMMON_EXTRA[stem]) return false;
+    return w.length >= 6;
+  }
+  function initImport() {
+    $("importToggle").addEventListener("click", function (e) {
+      e.preventDefault();
+      var p = $("importPanel");
+      p.style.display = p.style.display === "none" ? "block" : "none";
+    });
+    $("importScan").addEventListener("click", function () {
+      var text = $("importText").value || "";
+      var words = (text.toLowerCase().match(/[a-z][a-z'-]+/g) || []);
+      var seen = {}, out = [];
+      words.forEach(function (w) { if (!seen[w] && isAdvancedWord(w) && !hasCard(w)) { seen[w] = 1; out.push(w); } });
+      out.sort();
+      var res = $("importResult");
+      if (!out.length) { res.innerHTML = '<div class="muted">No new advanced words found (or you already have them all).</div>'; return; }
+      res.innerHTML = '<div class="muted" style="margin-bottom:8px">' + out.length + ' candidates - untick any you already know, then add:</div>' +
+        '<div class="chips" style="margin-bottom:12px">' + out.map(function (w) {
+          return '<label class="chip" style="cursor:pointer"><input type="checkbox" checked data-impw="' + esc(w) + '" style="margin-right:6px;min-width:auto;width:auto"/>' + esc(w) + "</label>";
+        }).join("") + "</div>" +
+        '<button class="primary" id="importAdd">Add selected as cards</button><span class="muted" id="importAddMsg" style="margin-left:10px"></span>';
+      $("importAdd").addEventListener("click", function () {
+        var picks = Array.prototype.map.call(res.querySelectorAll("[data-impw]:checked"), function (c) { return c.getAttribute("data-impw"); });
+        if (!picks.length) return;
+        $("importAdd").disabled = true;
+        $("importAddMsg").textContent = "Looking up " + picks.length + " words…";
+        var done = 0, added = 0;
+        var next = function () {
+          if (!picks.length) {
+            $("importAddMsg").textContent = "Added " + added + " cards.";
+            renderGrid(); updateCounts(); refreshQuizIntro();
+            activityBump({ words_added: added });
+            return;
+          }
+          var w = picks.shift();
+          api("GET", "/lookup?word=" + encodeURIComponent(w)).then(function (entry) {
+            if (entry && entry.meanings) {
+              var card = {
+                id: (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+                word: entry.word, phonetic: entry.phonetic || "", audio: entry.audio || "",
+                meanings: entry.meanings, examples: entry.examples || [], source: entry.source || "",
+                image: "", imageCredit: "", createdAt: new Date().toISOString()
+              };
+              cards = cards.filter(function (c) { return c.word !== card.word; });
+              cards.unshift(card);
+              pushCard(card); added++;
+            }
+          }).catch(function () {}).finally(function () {
+            done++; $("importAddMsg").textContent = "Looked up " + done + "…"; next();
+          });
+        };
+        next();
+      });
+    });
+  }
+
+  var pracWordCur = null;
+  function initPractice() {
+    Array.prototype.forEach.call($("pracModes").children, function (b) {
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call($("pracModes").children, function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        var m = b.getAttribute("data-pm");
+        $("prac-sentence").style.display = m === "sentence" ? "block" : "none";
+        $("prac-colloc").style.display = m === "colloc" ? "block" : "none";
+        $("prac-nuance").style.display = m === "nuance" ? "block" : "none";
+        if (m === "sentence") pracLoadWord();
+      });
+    });
+    $("pracSkip").addEventListener("click", pracLoadWord);
+    $("pracCheck").addEventListener("click", function () {
+      if (!pracWordCur) return;
+      var sentence = ($("pracSentence").value || "").trim();
+      if (sentence.split(/\s+/).length < 4) { $("pracResult").innerHTML = '<div class="muted">Write a fuller sentence.</div>'; return; }
+      var re = new RegExp("\\b" + pracWordCur.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").slice(0, Math.max(4, pracWordCur.length - 2)), "i");
+      $("pracCheck").disabled = true;
+      $("pracResult").innerHTML = '<div class="muted">Checking…</div>';
+      api("POST", "/ai/sentence", { word: pracWordCur, sentence: sentence })
+        .then(function (r) {
+          activityBump({ sentences_written: 1 });
+          var ok = r.ok;
+          $("pracResult").innerHTML =
+            '<div class="rewrite-box" style="border-left-color:' + (ok ? "var(--ok)" : "var(--danger)") + '">' +
+            "<strong>" + (ok ? "✓ Natural" : "✗ Not quite") + "</strong> - " + esc(r.note || "") +
+            (r.better ? '<div style="margin-top:6px" class="fix">Better: "' + esc(r.better) + '"</div>' : "") +
+            "</div>";
+        })
+        .catch(function (e) { $("pracResult").innerHTML = '<div class="status show err">' + esc(e.message || "AI unavailable") + "</div>"; })
+        .finally(function () { $("pracCheck").disabled = false; });
+    });
+
+    $("collBtn").addEventListener("click", pracColloc);
+    $("collInput").addEventListener("keydown", function (e) { if (e.key === "Enter") pracColloc(); });
+    $("collResult").addEventListener("click", function (e) {
+      var s = e.target.closest("[data-say]"); if (s) speak(s.getAttribute("data-say"));
+    });
+
+    $("nuanceBtn").addEventListener("click", function () {
+      var words = ($("nuanceInput").value || "").split(/[,\s]+/).map(function (w) { return w.trim().toLowerCase(); }).filter(Boolean);
+      if (words.length < 2) { return; }
+      $("nuanceBtn").disabled = true;
+      var box = $("nuanceResult"); box.hidden = false; box.textContent = "Thinking…";
+      api("POST", "/ai/nuance", { words: words })
+        .then(function (r) { box.textContent = r.explanation || ""; })
+        .catch(function (e) { box.textContent = e.message || "AI unavailable"; })
+        .finally(function () { $("nuanceBtn").disabled = false; });
+    });
+  }
+  function pracLoadWord() {
+    var pool = eligibleCards();
+    if (!pool.length) { $("pracWord").textContent = "-"; $("pracWordDef").textContent = "Add some flashcards first."; pracWordCur = null; return; }
+    var c = pool[Math.floor(Math.random() * pool.length)];
+    pracWordCur = c.word;
+    $("pracWord").textContent = c.word;
+    $("pracWordDef").textContent = firstDefinition(c);
+    $("pracSentence").value = "";
+    $("pracResult").innerHTML = "";
+  }
+  function pracColloc() {
+    var w = ($("collInput").value || "").trim().toLowerCase();
+    if (!w) return;
+    $("collBtn").disabled = true;
+    $("collResult").innerHTML = '<div class="muted">Loading…</div>';
+    api("GET", "/collocations?word=" + encodeURIComponent(w))
+      .then(function (r) {
+        var chips = function (arr, tpl) { return arr.length ? '<div class="chips">' + arr.map(function (x) {
+          var phrase = tpl.replace("_", x).replace("~", w);
+          return '<button class="chip" data-say="' + esc(phrase) + '">' + esc(phrase) + "</button>";
+        }).join("") + "</div>" : '<div class="syn-none">none found</div>'; };
+        $("collResult").innerHTML =
+          '<div class="syn-group"><h4>… ' + esc(w) + " (word before)</h4>" + chips(r.before || [], "_ ~") + "</div>" +
+          '<div class="syn-group"><h4>' + esc(w) + " … (word after)</h4>" + chips(r.after || [], "~ _") + "</div>";
+      })
+      .catch(function () { $("collResult").innerHTML = '<div class="syn-none">Nothing found.</div>'; })
+      .finally(function () { $("collBtn").disabled = false; });
+  }
+
+  var WRITE_PROMPTS = [
+    "Write a formal letter of complaint to a company about a product or service that failed you (220-260 words).",
+    "‘Working from home benefits employers more than employees.’ Discuss both views and give your opinion (250-300 words).",
+    "Summarise the argument of an article you’ve read recently in exactly three sentences, then add one sentence of your own critique.",
+    "Describe a place that shaped who you are, without naming the emotion you want the reader to feel (200-250 words).",
+    "Write a proposal to your manager for a change to how your team works. Anticipate and answer two objections (250 words).",
+    "A friend asks whether they should move abroad for a job. Write your reply as an email, balanced but honest (200 words).",
+    "Rewrite this in a formal register: ‘Hey, so the thing didn’t work out and we’re kind of stuck now, any ideas?’ Then explain your choices.",
+    "Write a review of a book, film or restaurant that you have mixed feelings about - the reader should not be able to tell if you recommend it until the last line (220 words).",
+    "Argue *against* a position you actually hold. Make it convincing (250 words).",
+    "Describe a process you know well to someone who has never done it, using no jargon (200 words).",
+    "Write the opening 150 words of a personal statement for something you’d genuinely apply to.",
+    "Explain a piece of news from this week to a curious 12-year-old, keeping it accurate (180 words)."
+  ];
+  var writeCurPrompt = "", writeDraftId = null;
+  function initWrite() {
+    $("writeNewPrompt").addEventListener("click", function () {
+      writeCurPrompt = WRITE_PROMPTS[Math.floor(Math.random() * WRITE_PROMPTS.length)];
+      $("writePrompt").textContent = writeCurPrompt;
+      $("writePrompt").style.display = "block";
+      $("writeDrafts").style.display = "none";
+    });
+    $("writeBlank").addEventListener("click", function () {
+      writeCurPrompt = ""; $("writePrompt").style.display = "none"; $("writeDrafts").style.display = "none";
+      $("writeText").value = ""; writeDraftId = null; writeStats(); $("writeFeedback").innerHTML = "";
+    });
+    $("writeDraftsToggle").addEventListener("click", function () {
+      var d = $("writeDrafts");
+      d.style.display = d.style.display === "none" ? "block" : "none";
+      if (d.style.display === "block") renderDrafts();
+    });
+    $("writeText").addEventListener("input", writeStats);
+    $("writeSaveBtn").addEventListener("click", function () {
+      var text = ($("writeText").value || "").trim();
+      if (!text) return;
+      var draft = { prompt: writeCurPrompt, text: text };
+      if (writeDraftId) draft.id = writeDraftId;
+      api("POST", "/drafts", { draft: draft }).then(function (r) {
+        writeDraftId = r.id;
+        $("writeSaveMsg").textContent = "Saved.";
+        setTimeout(function () { $("writeSaveMsg").textContent = ""; }, 2000);
+      }).catch(function () { $("writeSaveMsg").textContent = "Couldn’t save."; });
+    });
+    $("writeFeedbackBtn").addEventListener("click", function () {
+      var text = ($("writeText").value || "").trim();
+      if (text.split(/\s+/).length < 20) { $("writeFeedback").innerHTML = '<div class="muted">Write at least ~20 words first.</div>'; return; }
+      $("writeFeedbackBtn").disabled = true;
+      $("writeFeedback").innerHTML = '<div class="muted">Marking your writing… (a few seconds)</div>';
+      api("POST", "/ai/writing", { prompt: writeCurPrompt, text: text })
+        .then(function (r) {
+          activityBump({ writing_feedback: 1, writing_words: text.split(/\s+/).length });
+          renderWritingFeedback(r);
+          if (writeDraftId) api("POST", "/drafts", { draft: { id: writeDraftId, prompt: writeCurPrompt, text: text, feedback: JSON.stringify(r) } }).catch(function () {});
+        })
+        .catch(function (e) { $("writeFeedback").innerHTML = '<div class="status show err">' + esc(e.message || "AI unavailable") + "</div>"; })
+        .finally(function () { $("writeFeedbackBtn").disabled = false; });
+    });
+    writeStats();
+  }
+  function writeStats() {
+    var t = ($("writeText").value || "").trim();
+    var words = t ? t.split(/\s+/) : [];
+    var uniq = {}; words.forEach(function (w) { uniq[w.toLowerCase().replace(/[^a-z]/g, "")] = 1; });
+    var sentences = (t.match(/[.!?]+/g) || []).length || (t ? 1 : 0);
+    var connectors = (t.match(/\b(however|moreover|nevertheless|therefore|whereas|although|furthermore|consequently|despite|hence|thus|meanwhile|conversely|notably)\b/gi) || []).length;
+    var longWords = words.filter(function (w) { return w.replace(/[^a-z]/gi, "").length >= 8; }).length;
+    var ttr = words.length ? Math.round(100 * Object.keys(uniq).length / words.length) : 0;
+    $("writeStats").innerHTML = [
+      ["words", words.length], ["unique", Object.keys(uniq).length],
+      ["lexical variety", ttr + "%"], ["avg sentence", sentences ? Math.round(words.length / sentences) + "w" : "-"],
+      ["connectors", connectors], ["long words", longWords]
+    ].map(function (s) { return '<span class="stat-pill"><b>' + s[1] + "</b> " + s[0] + "</span>"; }).join("");
+  }
+  function renderWritingFeedback(r) {
+    if (r._raw) { $("writeFeedback").innerHTML = '<div class="drill-box">' + esc(r._raw) + "</div>"; return; }
+    var h = '<div class="panel"><div class="row" style="justify-content:space-between"><div class="score-big">' + esc(String(r.score || "-")) + '<small>/100</small></div><div class="conf-pill conf-medium" style="align-self:center">CEFR ' + esc(r.level || "-") + "</div></div>";
+    if (r.strengths && r.strengths.length) h += '<h4 class="analysis" style="color:var(--ok)">Strengths</h4><ul>' + r.strengths.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    if (r.priorities && r.priorities.length) h += '<h4 class="analysis">Work on next</h4><ul>' + r.priorities.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    if (r.line_edits && r.line_edits.length) {
+      h += '<h4 class="analysis">Line edits</h4><table class="a-table">' + r.line_edits.map(function (e) {
+        return "<tr><td><span class=\"q\">" + esc(e.original || "") + '</span><br><span class="fix">' + esc(e.improved || "") + "</span></td><td class=\"muted\">" + esc(e.why || "") + "</td></tr>";
+      }).join("") + "</table>";
+    }
+    if (r.upgraded_version) h += '<h4 class="analysis">C2 version</h4><div class="rewrite-box">' + esc(r.upgraded_version) + "</div>";
+    if (r.one_thing_to_practise) h += '<h4 class="analysis">One thing to practise</h4><div class="drill-box">' + esc(r.one_thing_to_practise) + "</div>";
+    h += "</div>";
+    $("writeFeedback").innerHTML = h;
+  }
+  function renderDrafts() {
+    if (!$("writeDrafts")) return;
+    api("GET", "/drafts").then(function (r) {
+      var d = $("writeDrafts");
+      if (!(r.drafts || []).length) { d.innerHTML = '<div class="muted">No saved drafts yet.</div>'; return; }
+      d.innerHTML = r.drafts.map(function (x) {
+        return '<div class="draft-row" data-draft="' + esc(x.id) + '"><div class="d-main"><div class="d-title">' + esc(x.prompt || "(blank page)") + '</div><div class="d-sub">' + esc((x.text || "").slice(0, 80)) + "… · " + esc(fmtDate(x.updatedAt)) + '</div></div><button class="hist-del" data-draftdel="' + esc(x.id) + '">✕</button></div>';
+      }).join("");
+      d.querySelectorAll("[data-draft]").forEach(function (row) {
+        row.addEventListener("click", function (e) {
+          if (e.target.closest("[data-draftdel]")) {
+            api("DELETE", "/drafts?id=" + encodeURIComponent(row.getAttribute("data-draftdel"))).then(renderDrafts);
+            return;
+          }
+          var dr = r.drafts.find(function (z) { return z.id === row.getAttribute("data-draft"); });
+          if (!dr) return;
+          writeDraftId = dr.id; writeCurPrompt = dr.prompt || "";
+          $("writePrompt").textContent = writeCurPrompt; $("writePrompt").style.display = writeCurPrompt ? "block" : "none";
+          $("writeText").value = dr.text || ""; writeStats();
+          $("writeFeedback").innerHTML = "";
+          if (dr.feedback) { try { renderWritingFeedback(JSON.parse(dr.feedback)); } catch (z) {} }
+          d.style.display = "none";
+        });
+      });
+    }).catch(function () {});
+  }
+
+  var IMPROMPTU = [
+    "Describe a time you changed your mind about something important.",
+    "Is it better to be a specialist or a generalist? Why?",
+    "Talk about a piece of advice you received that turned out to be wrong.",
+    "Should governments tax unhealthy food? Argue your position.",
+    "Describe a skill you wish you had learned earlier in life.",
+    "What does ‘success’ mean to you, and has that definition changed?",
+    "Talk about a book, film or idea that genuinely annoyed you.",
+    "Is social media a net positive or negative for society? Take a side.",
+    "Describe your ideal working week if money were no object.",
+    "Should university be free for everyone? Explain your reasoning.",
+    "Talk about a tradition from your culture and whether it still makes sense.",
+    "Describe a mistake that taught you more than a success did.",
+    "Would you rather know the date of your death or the cause? Why?",
+    "Talk about a place that has changed a lot since you first knew it.",
+    "Is honesty always the best policy? Give a real example.",
+    "Describe something you believed as a child that now seems absurd.",
+    "Should we colonise other planets, or fix Earth first?",
+    "Talk about a person who influenced you without meaning to.",
+    "Explain why a popular opinion is, in your view, wrong.",
+    "Describe the best conversation you’ve had this year and why it mattered."
+  ];
+  var recog = null, recording = false, recStart = 0, recTick = null, speakMode = "freestyle", finalBits = [];
+
+  function initSpeak() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      recog = new SR();
+      recog.continuous = true; recog.interimResults = true; recog.lang = "en-US";
+      recog.onresult = function (e) {
+        var interim = "";
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          var r = e.results[i];
+          if (r.isFinal) finalBits.push(r[0].transcript.trim());
+          else interim += r[0].transcript;
+        }
+        $("speakTranscript").value = (finalBits.join(" ") + " " + interim).trim();
+        $("recLive").textContent = interim ? "…" + interim.slice(-40) : "";
+        speakStats();
+      };
+      recog.onerror = function (ev) { $("recLive").textContent = ev.error === "no-speech" ? "(no speech heard)" : ("(" + ev.error + ")"); };
+      recog.onend = function () { if (recording) { try { recog.start(); } catch (z) {} } };
+      $("speakSupport").textContent = "Recording uses your browser's speech recognition. Speak clearly; you can edit the transcript afterwards.";
+    } else {
+      $("recBtn").disabled = true;
+      $("speakSupport").textContent = "Your browser has no speech recognition - type your answer in the box instead, then analyse.";
+    }
+
+    Array.prototype.forEach.call($("speakModes").children, function (b) {
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call($("speakModes").children, function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        speakMode = b.getAttribute("data-sm");
+        $("speak-main").style.display = speakMode === "roleplay" ? "none" : "block";
+        $("speak-roleplay").style.display = speakMode === "roleplay" ? "block" : "none";
+        $("speakPromptWrap").style.display = speakMode === "impromptu" ? "block" : "none";
+        if (speakMode === "impromptu" && $("speakPrompt").textContent === "-") newImpromptu();
+      });
+    });
+    $("speakNewPrompt").addEventListener("click", newImpromptu);
+    $("recBtn").addEventListener("click", toggleRec);
+    $("analyzeBtn").addEventListener("click", analyzeFluency);
+    $("speakTranscript").addEventListener("input", speakStats);
+    $("speakAnalysis").addEventListener("click", function (e) {
+      var s = e.target.closest("[data-say]"); if (s) speak(s.getAttribute("data-say"));
+    });
+
+    $("rpSend").addEventListener("click", rpSend);
+    $("rpInput").addEventListener("keydown", function (e) { if (e.key === "Enter") rpSend(); });
+  }
+  function speakOnShow() {
+    loadAiStatus();
+    api("GET", "/speak-sessions").then(function (r) {
+      speakSessionsCache = r.sessions || [];
+      var withScore = speakSessionsCache.filter(function (s) { return s.score != null; }).slice(0, 15).reverse();
+      if (withScore.length) {
+        $("speakProgress").style.display = "block";
+        $("speakSpark").innerHTML = sparkHTML(withScore.map(function (s) { return s.score; }));
+        $("speakProgressNote").textContent = withScore.length + " tracked session" + (withScore.length > 1 ? "s" : "") + " · latest " + withScore[withScore.length - 1].score + "/100";
+      }
+    }).catch(function () {});
+  }
+  function newImpromptu() {
+    $("speakPrompt").textContent = IMPROMPTU[Math.floor(Math.random() * IMPROMPTU.length)];
+    if (aiReady) {
+      api("POST", "/ai/impromptu", { level: "C1" }).then(function (r) { if (r.prompt) $("speakPrompt").textContent = r.prompt; }).catch(function () {});
+    }
+  }
+  function toggleRec() {
+    if (!recog) return;
+    if (recording) { stopRec(); return; }
+    finalBits = []; $("speakTranscript").value = ""; $("speakAnalysis").innerHTML = ""; speakStatusSet("");
+    recording = true; recStart = Date.now();
+    $("recBtn").textContent = "■ Stop"; $("recBtn").classList.add("ghost");
+    try { recog.start(); } catch (z) {}
+    recTick = setInterval(function () {
+      var s = Math.floor((Date.now() - recStart) / 1000);
+      $("recTimer").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+      $("recTimer").classList.toggle("warn", s >= 55);
+      if (s >= 90) stopRec();
+    }, 250);
+  }
+  function stopRec() {
+    recording = false;
+    clearInterval(recTick);
+    try { recog.stop(); } catch (z) {}
+    $("recBtn").textContent = "● Start recording"; $("recBtn").classList.remove("ghost");
+    $("recLive").textContent = "";
+    speakStats();
+  }
+  function speakStats() {
+    var t = ($("speakTranscript").value || "").trim();
+    var words = t ? t.split(/\s+/).length : 0;
+    var secs = recStart ? Math.max(1, Math.round((Date.now() - recStart) / 1000)) : 0;
+    var fillers = (t.match(/\b(um+|uh+|er+|erm+|like|you know|i mean|basically|actually|sort of|kind of)\b/gi) || []).length;
+    var pills = [["words", words]];
+    if (secs && recording === false && secs < 600) pills.push(["~WPM", Math.round(words / (secs / 60))]);
+    pills.push(["fillers", fillers]);
+    $("speakStats").innerHTML = pills.map(function (s) { return '<span class="stat-pill"><b>' + s[1] + "</b> " + s[0] + "</span>"; }).join("");
+  }
+  function speakStatusSet(msg, kind) { $("speakStatus").textContent = msg || ""; $("speakStatus").className = "status " + (msg ? "show " : "") + (kind || "info"); }
+  function analyzeFluency() {
+    var transcript = ($("speakTranscript").value || "").trim();
+    if (transcript.split(/\s+/).length < 5) { speakStatusSet("Speak (or type) a longer answer first - aim for ~30 seconds.", "err"); return; }
+    $("analyzeBtn").disabled = true;
+    speakStatusSet("Analysing your fluency… this takes a few seconds.", "info");
+    $("speakAnalysis").innerHTML = "";
+    api("POST", "/ai/fluency", { transcript: transcript, prompt: $("speakPrompt").textContent === "-" ? "" : $("speakPrompt").textContent, mode: speakMode })
+      .then(function (r) {
+        speakStatusSet("", "info");
+        renderFluency(r.analysis, r.history || []);
+        speakSessionsCache = null;
+      })
+      .catch(function (e) { speakStatusSet(e.message || "Analysis failed.", "err"); })
+      .finally(function () { $("analyzeBtn").disabled = false; });
+  }
+  function renderFluency(a, hist) {
+    if (!a || a._raw) { $("speakAnalysis").innerHTML = '<div class="panel drill-box">' + esc((a && a._raw) || "No analysis returned.") + "</div>"; return; }
+    var h = '<div class="panel">';
+    h += '<div class="row" style="justify-content:space-between;align-items:flex-start">';
+    h += '<div class="score-big">' + esc(String(a.fluency_score != null ? a.fluency_score : "-")) + '<small>/100</small></div>';
+    if (hist && hist.length > 1) h += '<div class="spark" style="max-width:180px">' + sparkHTML(hist) + "</div>";
+    h += "</div>";
+    if (a.progress_note) h += '<div class="muted" style="margin-top:6px">' + esc(a.progress_note) + "</div>";
+
+    if (a.grammar_errors && a.grammar_errors.length) {
+      h += '<h4>Grammar</h4><table class="a-table">' + a.grammar_errors.map(function (g) {
+        return '<tr><td><span class="q">"' + esc(g.quote || "") + '"</span><br>' + esc(g.issue || "") + '</td><td class="fix">' + esc(g.fix || "") + "</td></tr>";
+      }).join("") + "</table>";
+    }
+    var listBlock = function (title, arr) {
+      return (arr && arr.length) ? "<h4>" + title + "</h4><ul>" + arr.map(function (x) { return "<li>" + esc(typeof x === "string" ? x : JSON.stringify(x)) + "</li>"; }).join("") + "</ul>" : "";
+    };
+    h += listBlock("Clarity", a.clarity_issues);
+    h += listBlock("Tone &amp; rhythm", a.tone_rhythm);
+    if (a.filler_words) {
+      var fw = a.filler_words;
+      h += "<h4>Filler words</h4><ul>";
+      (fw.list || []).forEach(function (f) { h += "<li><b>" + esc(f.word || "") + "</b> × " + esc(String(f.count || 0)) + "</li>"; });
+      if (fw.note) h += '<li class="muted">' + esc(fw.note) + "</li>";
+      h += "</ul>";
+    }
+    if (a.confidence) {
+      var lv = (a.confidence.level || "medium").toLowerCase();
+      h += '<h4>Confidence</h4><p><span class="conf-pill conf-' + (["low", "medium", "high"].indexOf(lv) > -1 ? lv : "medium") + '">' + esc(lv) + "</span> " + esc(a.confidence.evidence || "") + "</p>";
+    }
+    if (a.native_vs_nonnative && a.native_vs_nonnative.length) {
+      h += '<h4>Native vs non-native habits</h4><table class="a-table">' + a.native_vs_nonnative.map(function (n) {
+        return "<tr><td>" + esc(n.habit || "") + '<br><span class="muted">' + esc(n.why_it_sounds_nonnative || "") + '</span></td><td class="fix">' + esc(n.native_alternative || "") + "</td></tr>";
+      }).join("") + "</table>";
+    }
+    if (a.natural_rewrite) h += '<h4>Natural rewrite <button class="ex-say" data-say="' + esc(a.natural_rewrite) + '">🔊</button></h4><div class="rewrite-box">' + esc(a.natural_rewrite) + "</div>";
+    if (a.speaking_drill) h += '<h4>Your 1-minute drill <button class="ex-say" data-say="' + esc(a.speaking_drill) + '">🔊</button></h4><div class="drill-box">' + esc(a.speaking_drill) + "</div>";
+    h += "</div>";
+    $("speakAnalysis").innerHTML = h;
+    speakOnShow();
+  }
+
+  var rpMessages = [];
+  function rpSend() {
+    var text = ($("rpInput").value || "").trim();
+    if (!text) return;
+    rpMessages.push({ role: "user", content: text });
+    $("rpInput").value = "";
+    rpRender();
+    $("rpSend").disabled = true;
+    api("POST", "/ai/chat", { messages: rpMessages, scenario: $("rpScenario").value || "" })
+      .then(function (r) {
+        rpMessages.push({ role: "assistant", content: r.reply || "" });
+        activityBump({ roleplay_turns: 1 });
+        rpRender();
+      })
+      .catch(function (e) {
+        rpMessages.push({ role: "assistant", content: "(" + (e.message || "AI unavailable") + ")" });
+        rpRender();
+      })
+      .finally(function () { $("rpSend").disabled = false; });
+  }
+  function rpRender() {
+    $("rpLog").innerHTML = rpMessages.map(function (m) {
+      var mine = m.role === "user";
+      var parts = m.content.split(/\nTIP:/);
+      return '<div style="align-self:' + (mine ? "flex-end" : "flex-start") + ';max-width:85%;background:' + (mine ? "var(--accent-soft)" : "var(--surface-2)") + ';border:1px solid var(--border);border-radius:12px;padding:9px 13px;font-size:0.92rem">' +
+        esc(parts[0].trim()) +
+        (parts[1] ? '<div class="muted" style="margin-top:6px;border-top:1px solid var(--border);padding-top:5px">💡' + esc(parts[1].trim()) + "</div>" : "") +
+        "</div>";
+    }).join("");
+    $("rpLog").scrollTop = $("rpLog").scrollHeight;
+  }
+})();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

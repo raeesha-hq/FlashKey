@@ -1,0 +1,12 @@
+# Files Vercel should NOT upload when deploying.
+# (The site is served from public/, the API from api/. Everything below is
+#  local-dev / editor / secret material that has no place in the deployment.)
+.env
+.env.local
+.env.*.local
+.vercel
+data
+node_modules
+.claude
+.DS_Store
+*.log
